@@ -15,7 +15,8 @@
     "audit:data": "tsx scripts/audit-data.ts",
     "audit:keywords": "tsx scripts/audit-keywords.ts",
     "audit:all": "tsx scripts/audit-data.ts && tsx scripts/audit-keywords.ts && tsx scripts/audit-seo.ts && tsx scripts/audit-links.ts",
-    "push": "node scripts/auto-push.mjs"
+    "push": "node scripts/auto-push.mjs",
+    "indexnow": "tsx scripts/indexnow-submit.ts"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.11",

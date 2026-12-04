@@ -15,11 +15,11 @@ export const SITE_CONFIG = {
   language: 'zh-CN',
   locale: 'zh_CN',
   foundedDate: '2026-12-04',
-  // 生产上线配置（已获授权开启正式公开索引）
+  // 生产上线配置（已获授权开启正式公开索引与 IndexNow 推送）
   environment: {
     mode: 'production' as 'development' | 'production',
     indexable: true,
-    allowIndexNowSubmit: false,
+    allowIndexNowSubmit: true,
   },
   contact: {
     email: 'research@jichangyanjiu.blog',
