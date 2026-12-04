@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import NetworkTopologySVG from '@components/NetworkTopologySVG.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { LINES_AND_PROTOCOLS } from '@data/protocols';
+
+const lines = LINES_AND_PROTOCOLS.filter((i) => i.category === '网络线路');
+const protocols = LINES_AND_PROTOCOLS.filter((i) => i.category === '代理协议');
+const lineArticles = (await getCollection('articles', ({ data }) => !data.draft && data.pillar === 'lines')).sort(
+  (a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+---
+
+<BaseLayout
+  title="机场线路架构与代理协议技术百科"
+  description="系统解析 IEPL、IPLC、BGP 多线中转、公网直连等跨境线路架构，对比 Shadowsocks、Trojan、VLESS Reality、Hysteria2、AnyTLS 五大现代代理协议原理与局限。"
+  canonicalPath="/lines/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '线路协议' }]} />
+      <span class="eyebrow">PILLAR 05 · NETWORK ARCHITECTURE & PROTOCOLS</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">线路架构与代理协议研究库</h1>
+      <p class="section-subtitle">
+        清晰区分「跨境传输线路（决定晚高峰稳定性与延迟）」与「代理加密协议（决定传输效率、弱网表现与客户端兼容）」，拒绝混淆概念。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <NetworkTopologySVG />
+
+      <div class="section-header" style="margin-top:2rem;">
+        <div>
+          <span class="eyebrow">PART A · CROSS-BORDER LINES</span>
+          <h2 class="section-title">四大网络线路架构横向对比</h2>
+        </div>
+      </div>
+
+      <div class="lp-grid">
+        {lines.map((item) => (
+          <article class="card" id={item.slug}>
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+              <span class="mono badge">{item.id}</span>
+              <span class="badge badge-orange">{item.short_tag}</span>
+            </div>
+            <h3 style="margin:0 0 0.5rem;font-size:1.18rem;">{item.name}</h3>
+            <p style="margin:0 0 0.75rem;font-size:0.9rem;color:var(--ink-secondary);">{item.summary}</p>
+            <p style="margin:0 0 0.6rem;font-size:0.86rem;"><strong>技术原理：</strong>{item.technical_principle}</p>
+            <p style="margin:0 0 0.6rem;font-size:0.86rem;"><strong>延迟与成本特征：</strong>{item.latency_profile} {item.cost_profile}</p>
+            <p style="margin:0;font-size:0.84rem;color:var(--accent-risk);"><strong>边界限制：</strong>{item.limitations}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">PART B · PROXY PROTOCOLS</span>
+          <h2 class="section-title">五大主流代理协议技术百科</h2>
+        </div>
+      </div>
+
+      <div class="lp-grid">
+        {protocols.map((item) => (
+          <article class="card" id={item.slug}>
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+              <span class="mono badge">{item.id}</span>
+              <span class="badge badge-sage">{item.short_tag}</span>
+            </div>
+            <h3 style="margin:0 0 0.5rem;font-size:1.18rem;">{item.name}</h3>
+            <p style="margin:0 0 0.75rem;font-size:0.9rem;color:var(--ink-secondary);">{item.summary}</p>
+            <p style="margin:0 0 0.6rem;font-size:0.86rem;"><strong>传输机制：</strong>{item.technical_principle}</p>
+            <p style="margin:0 0 0.6rem;font-size:0.86rem;"><strong>适用场景：</strong>{item.best_scenarios.join('；')}</p>
+            <p style="margin:0;font-size:0.84rem;color:var(--accent-risk);"><strong>技术限制：</strong>{item.limitations}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">IN-DEPTH GUIDES</span>
+          <h2 class="section-title">线路与协议深度文章</h2>
+        </div>
+      </div>
+      <div class="lp-grid">
+        {lineArticles.map((a) => (
+          <ArticleCard
+            href={`/articles/${a.id}/`}
+            articleId={a.data.articleId}
+            title={a.data.title}
+            description={a.data.description}
+            category={a.data.category}
+            updatedDate={a.data.updatedDate}
+            reviewStatus={a.data.reviewStatus}
+            tags={a.data.tags}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.15rem;
+  }
+  @media (max-width: 780px) {
+    .lp-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

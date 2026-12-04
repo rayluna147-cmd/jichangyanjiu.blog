@@ -1,0 +1,116 @@
+---
+import { SITE_CONFIG } from '@config/site';
+
+export interface Props {
+  compact?: boolean;
+  contextLabel?: string;
+}
+
+const { compact = false, contextLabel = '商业合作主推位' } = Astro.props;
+const partner = SITE_CONFIG.commercialPartner;
+---
+
+<aside class={`partner-box ${compact ? 'is-compact' : ''}`} aria-label="商业合作推广信息">
+  <div class="partner-top">
+    <span class="badge badge-sponsored">{partner.disclosureLabel}</span>
+    <span class="mono partner-ctx">{contextLabel}</span>
+  </div>
+  <div class="partner-body">
+    <div>
+      <h3 class="partner-title">{partner.brandName}</h3>
+      <p class="partner-desc">
+        {compact
+          ? '本站配置的商业合作推广通道。访问官网核实最新套餐与服务条款，建议首次选择低周期（月付）测试本地网络适配度。'
+          : '暮光加速为机场研究所当前配置的商业合作推广品牌。我们坚持将「商业合作推广」与「独立评测及数据档案」严格分离：当前该品牌的官方详细价目表与三网多时段独立实测尚在核实补充中，购买前请以官网实时条款为准并优先采用月付试错。'}
+      </p>
+    </div>
+    <div class="partner-actions">
+      <a
+        href={partner.affiliateUrl}
+        target={partner.target}
+        rel={partner.rel}
+        class="btn btn-primary"
+      >
+        访问 {partner.brandName}（合作链接）↗
+      </a>
+      <a href={`/brands/${partner.brandId}/`} class="btn btn-outline">
+        查看品牌档案与资料状态
+      </a>
+    </div>
+  </div>
+  <p class="partner-footnote">
+    利益披露：上述外部链接含合作推广标识（<code>rel="nofollow sponsored noopener"</code>），不代表独立性能排名结论。详见<a href="/disclosure/">商业合作披露说明</a>。
+  </p>
+</aside>
+
+<style>
+  .partner-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-strong);
+    border-left: 4px solid var(--accent-amber);
+    border-radius: var(--radius-sm);
+    padding: 1.35rem;
+  }
+
+  .partner-box.is-compact {
+    padding: 1.1rem;
+  }
+
+  .partner-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .partner-ctx {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .partner-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .partner-body > div:first-child {
+    flex: 1 1 320px;
+  }
+
+  .partner-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+  }
+
+  .partner-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .partner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .partner-footnote {
+    margin: 0.9rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--rule-hairline);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .partner-footnote a {
+    color: var(--accent-orange);
+    text-decoration: underline;
+  }
+</style>

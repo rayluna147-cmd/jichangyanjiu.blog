@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE_CONFIG } from '@config/site';
+---
+
+<BaseLayout
+  title="关于我们、联系方式与内容纠错"
+  description="了解机场研究所（Jichang Research）的创立定位、编辑原则、官方联系邮箱与内容纠错提交流程。"
+  canonicalPath="/about/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '关于我们' }]} />
+      <span class="eyebrow">ABOUT JICHANG RESEARCH</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">关于机场研究所</h1>
+      <p class="section-subtitle">{SITE_CONFIG.slogan}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose" style="max-width:820px;margin-inline:auto;">
+      <h2>平台定位</h2>
+      <p>
+        <strong>机场研究所（Jichang Research · jichangyanjiu.blog）</strong>是一个专注中文机场服务研究、跨境网络线路原理、代理协议与客户端知识库建设的独立科技媒体与数据档案平台。我们服务从零入门的新手、重视每GB成本的理性消费者、使用 Clash/Mihomo/sing-box 等工具的进阶用户，以及依赖 ChatGPT、Claude、Gemini 等 AI 工具的跨境网络使用者。
+      </p>
+
+      <h2>联系方式</h2>
+      <ul>
+        <li>研究与商务联络：<code class="mono">{SITE_CONFIG.contact.email}</code></li>
+        <li>内容纠错与资料补充：<code class="mono">{SITE_CONFIG.contact.correctionsEmail}</code></li>
+      </ul>
+
+      <h2 id="corrections">内容纠错与资料核实提交</h2>
+      <p>
+        如果您发现本站品牌套餐价格已发生变更、客户端官方文档地址迁移、技术描述存在偏差，或希望提交可核查的官方公开资料，请发送邮件至 <code class="mono">{SITE_CONFIG.contact.correctionsEmail}</code>，并在邮件中注明：
+      </p>
+      <ol>
+        <li>涉及页面 URL 与具体条目编号（如 <code>DB-BRAND-001</code> 或 <code>CL-001</code>）；</li>
+        <li>需更正或补充的事实内容；</li>
+        <li>可公开核验的官方来源链接或时间戳截图。</li>
+      </ol>
+      <p>编辑部将在复核来源后更新对应数据库与文章，并同步刷新页面「最后核实更新」时间戳。</p>
+    </div>
+  </section>
+</BaseLayout>

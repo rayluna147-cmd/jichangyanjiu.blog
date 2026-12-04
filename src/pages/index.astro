@@ -1,0 +1,943 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import SearchBox from '@components/SearchBox.astro';
+import CommercialPartnerCard from '@components/CommercialPartnerCard.astro';
+import NetworkTopologySVG from '@components/NetworkTopologySVG.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { SITE_CONFIG } from '@config/site';
+import { BRANDS, RANKED_BRANDS } from '@data/brands';
+import { PACKAGES } from '@data/packages';
+import RankedBrandTable from '@components/RankedBrandTable.astro';
+import { CLIENTS } from '@data/clients';
+import { LINES_AND_PROTOCOLS } from '@data/protocols';
+import { RISK_OBSERVATIONS } from '@data/risks';
+import { KEYWORDS_LEDGER } from '@data/keywords';
+
+const allArticles = (await getCollection('articles', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+const allReports = (await getCollection('research', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+
+const researchDirections = [
+  { code: '01', title: '机场推荐', href: '/recommend/', desc: '按预算、流量与使用场景建立理性筛选框架，商业推广与评测分离。' },
+  { code: '02', title: '品牌档案', href: '/brands/', desc: '独立品牌结构化数据库，记录套餐、协议、资料来源与核实时间戳。' },
+  { code: '03', title: '测试研究', href: '/speedtest/', desc: '五级证据体系、标准化测速方法论与历史实测记录归档。' },
+  { code: '04', title: '价格数据库', href: '/price/', desc: '月付/季付/年付/一次性价目结构、每GB计算器与套餐比较器。' },
+  { code: '05', title: '线路协议', href: '/lines/', desc: '深入解析 IEPL、IPLC、BGP 中转及 Shadowsocks/VLESS/Hysteria2/AnyTLS。' },
+  { code: '06', title: '客户端百科', href: '/clients/', desc: '清晰区分客户端与内核，支持跨平台兼容性实时查询。' },
+  { code: '07', title: '风险观察', href: '/risk/', desc: '基于证据研究跑路前兆、年付沉没风险、域名失联与替代方案。' },
+  { code: '08', title: '研究报告', href: '/research/', desc: '具备研究方法、数据边界与可引用结构的原创专题报告。' },
+];
+
+// 自动从实际数据集统计，严禁编造虚假数字
+const dataMetrics = [
+  { code: 'DB-01', label: '已建品牌档案', value: BRANDS.length, unit: '份', note: '含资料核实状态追踪' },
+  { code: 'DB-02', label: '原创研究报告', value: allReports.length, unit: '篇', note: '含方法论与数据边界' },
+  { code: 'DB-03', label: '深度知识文章', value: allArticles.length, unit: '篇', note: '覆盖 8 大核心主题集群' },
+  { code: 'DB-04', label: '客户端/内核档案', value: CLIENTS.length, unit: '款', note: '覆盖 6 大操作系统平台' },
+  { code: 'DB-05', label: '线路与协议条目', value: LINES_AND_PROTOCOLS.length, unit: '项', note: '含原理与局限性说明' },
+  { code: 'DB-06', label: '已核实套餐价目', value: PACKAGES.length, unit: '条', note: '未核实前严禁虚填价格' },
+  { code: 'DB-07', label: 'SEO 关键词台账', value: KEYWORDS_LEDGER.length, unit: '条', note: '10 大搜索意图集群' },
+];
+
+const linesList = LINES_AND_PROTOCOLS.filter((x) => x.category === '网络线路');
+const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理协议');
+---
+
+<BaseLayout
+  title={`${SITE_CONFIG.brandZh}｜${SITE_CONFIG.brandEn} — 机场服务研究、线路技术与数据档案平台`}
+  description={SITE_CONFIG.description}
+  canonicalPath="/"
+>
+  <!-- 模块一：品牌主视觉 Hero（杂志非对称构图 + 实验室坐标网格） -->
+  <section class="hero section lab-grid-bg">
+    <div class="container hero-grid">
+      <div class="hero-main reveal">
+        <div class="hero-kicker">
+          <span class="eyebrow">ISSUE 2026 · INDEPENDENT NETWORK RESEARCH</span>
+          <span class="mono badge">jichangyanjiu.blog</span>
+        </div>
+        <h1 class="hero-title">
+          {SITE_CONFIG.brandZh}
+          <span class="hero-en mono">{SITE_CONFIG.brandEn}</span>
+        </h1>
+        <p class="hero-slogan">{SITE_CONFIG.slogan}</p>
+        <p class="hero-desc">
+          专注中文机场服务研究、跨境线路架构、代理协议与客户端知识库。我们坚持<strong>证据分级</strong>、<strong>数据与正文分离</strong>以及<strong>商业推广显著披露</strong>，帮助不同阶段的用户建立可验证的网络决策框架。
+        </p>
+
+        <div class="hero-search-wrap">
+          <SearchBox idPrefix="hero-search" />
+        </div>
+
+        <div class="hero-quick-links">
+          <a href="/recommend/" class="btn btn-ink">进入机场选购决策指南</a>
+          <a href="/price/#calculator" class="btn btn-outline">打开每GB成本计算器</a>
+          <a href="/research/" class="btn btn-outline">阅读原创研究报告</a>
+        </div>
+      </div>
+
+      <aside class="hero-dossier card-dark reveal reveal-d2" aria-label="实验室实时数据概览">
+        <div class="dossier-head">
+          <span class="mono dossier-code">LAB TELEMETRY · LIVE COUNT</span>
+          <span class="badge badge-sponsored">实数自动统计</span>
+        </div>
+        <h2 class="dossier-title">研究档案与资料核实概览</h2>
+        <p class="dossier-sub">所有数字均由本地内容集合与结构化数据库实时计算，缺失实测的字段显式标记为待核实。</p>
+        <div class="dossier-stats">
+          <div class="d-stat">
+            <span class="mono d-val">{allArticles.length + allReports.length}</span>
+            <span class="d-lbl">已发布研究与深度文章</span>
+          </div>
+          <div class="d-stat">
+            <span class="mono d-val">{CLIENTS.length}</span>
+            <span class="d-lbl">客户端与代理内核档案</span>
+          </div>
+          <div class="d-stat">
+            <span class="mono d-val">{LINES_AND_PROTOCOLS.length}</span>
+            <span class="d-lbl">线路与协议技术词条</span>
+          </div>
+          <div class="d-stat">
+            <span class="mono d-val">{KEYWORDS_LEDGER.length}</span>
+            <span class="d-lbl">SEO 意图关键词台账</span>
+          </div>
+        </div>
+        <div class="dossier-links">
+          <a href="/methodology/">→ 查看五级证据评测标准</a>
+          <a href="/clients/#compat-tool">→ 打开客户端兼容性查询工具</a>
+          <a href="/risk/">→ 查看跑路风险与核查清单</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 模块二：研究方向导航 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">01 · RESEARCH DIRECTORY</span>
+          <h2 class="section-title">八大核心研究方向</h2>
+          <p class="section-subtitle">覆盖从新手概念入门、价格与套餐核算、线路协议原理到风险识别的完整研究矩阵。</p>
+        </div>
+        <a href="/sitemap/" class="btn btn-outline">查看全站架构地图 →</a>
+      </div>
+
+      <div class="dir-grid">
+        {researchDirections.map((dir) => (
+          <a href={dir.href} class="card card-interactive dir-card">
+            <div class="dir-top">
+              <span class="mono dir-code">{dir.code}</span>
+              <span class="dir-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3>{dir.title}</h3>
+            <p>{dir.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块三：重点研究报告 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">02 · FEATURED RESEARCH REPORTS</span>
+          <h2 class="section-title">重点原创研究报告</h2>
+          <p class="section-subtitle">每份报告均明确交代研究范围、分析方法与数据局限，拒绝空泛情绪化结论。</p>
+        </div>
+        <a href="/research/" class="btn btn-outline">全部研究报告 ({allReports.length}) →</a>
+      </div>
+
+      <div class="reports-grid">
+        {allReports.map((report) => (
+          <article class="card card-interactive report-card">
+            <div class="rc-meta">
+              <span class="mono badge badge-orange">{report.data.reportCode}</span>
+              <span class="badge">{report.data.category}</span>
+              <span class="mono rc-date">更新 {report.data.updatedDate}</span>
+            </div>
+            <h3>
+              <a href={`/research/${report.id}/`}>{report.data.title}</a>
+            </h3>
+            <p class="rc-desc">{report.data.description}</p>
+            <div class="rc-scope">
+              <strong>研究范围：</strong>{report.data.researchScope ?? '中文机场服务与网络技术生态'}
+            </div>
+            <div class="rc-foot">
+              <div class="rc-tags">
+                {report.data.tags.slice(0, 3).map((t) => <span class="badge">#{t}</span>)}
+              </div>
+              <a href={`/research/${report.id}/`} class="rc-read">阅读完整报告 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块四：机场推荐与消费决策（商业推广与独立研究严格分离） -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">03 · CONSUMER DECISION FRAMEWORK</span>
+          <h2 class="section-title">机场推荐与理性消费决策</h2>
+          <p class="section-subtitle">先明确预算、月均流量与场景需求，再结合线路结构与风控清单决策。下方独立展示商业合作通道。</p>
+        </div>
+        <a href="/ranking/" class="btn btn-outline">查看综合比较框架 →</a>
+      </div>
+
+      <div class="decision-grid">
+        <a href="/articles/how-to-choose-cheap-airport/" class="card card-interactive dec-card">
+          <span class="badge badge-sage">低预算 / 入门</span>
+          <h3>便宜机场与 20 元内方案研究</h3>
+          <p>剖析低价套餐的线路成本底线、每GB真实折算方法与晚高峰容忍边界。</p>
+        </a>
+        <a href="/articles/how-to-judge-stable-airport/" class="card card-interactive dec-card">
+          <span class="badge badge-orange">主力 / 晚高峰稳定</span>
+          <h3>稳定机场判断与抗压标准</h3>
+          <p>从三网入口冗余、IEPL/BGP 架构到晚高峰抖动与超售迹象的识别方法。</p>
+        </a>
+        <a href="/articles/airport-pricing-cycles-study/" class="card card-interactive dec-card">
+          <span class="badge badge-amber">周期与大流量</span>
+          <h3>月付、季付、年付与一次性包比较</h3>
+          <p>用风险调整后成本评估不同付费周期，避免因年付折扣落入资金沉没陷阱。</p>
+        </a>
+        <a href="/articles/ai-tools-network-connectivity-study/" class="card card-interactive dec-card">
+          <span class="badge">AI 工具专项</span>
+          <h3>ChatGPT / Claude / Gemini 节点策略</h3>
+          <p>解析机房 IP 欺诈分、原生 ISP 节点、地区政策与 IPv6 泄漏修复。</p>
+        </a>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <RankedBrandTable showReasons={false} heading="2026 入库 6 家品牌综合排名速览" />
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <CommercialPartnerCard contextLabel="首页重点商业合作推广位（与上述独立选购框架严格分离）" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块五：机场品牌档案 + 模块六：研究数据中心 -->
+  <section class="section section-dark lab-grid-dark">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">04 · BRAND ARCHIVE & DATA CENTER</span>
+          <h2 class="section-title">机场品牌档案与研究数据中心</h2>
+          <p class="section-subtitle">数据与文章彻底分离：所有指标自动汇总自实际数据库，未核实套餐与实测不作臆测填报。</p>
+        </div>
+        <a href="/brands/" class="btn btn-outline">进入品牌档案库 →</a>
+      </div>
+
+      <div class="brand-preview-row">
+        <div style="display:flex;flex-direction:column;gap:0.85rem;">
+          {RANKED_BRANDS.slice(0, 3).map((brand) => (
+            <article class="card-dark brand-mini">
+              <div class="bm-top">
+                <div class="bm-logo mono">#{brand.rank}</div>
+                <div>
+                  <div class="bm-badges">
+                    <span class="mono badge badge-sponsored">{brand.brand_id}</span>
+                    {brand.coupon_code && <span class="badge badge-orange">优惠码 {brand.coupon_code}</span>}
+                    <span class="badge badge-sage">折前 ¥{brand.starting_monthly_price}/{brand.starting_traffic_gb}G</span>
+                  </div>
+                  <h3>{brand.brand_name} {brand.brand_en && <small class="mono">({brand.brand_en})</small>}</h3>
+                </div>
+              </div>
+              <p class="bm-summary">{brand.rank_reason}</p>
+              <div class="bm-actions">
+                <a href={`/brands/${brand.slug}/`} class="btn btn-outline">查看档案</a>
+                {brand.affiliate_url && (
+                  <a href={brand.affiliate_url} target="_blank" rel="nofollow sponsored noopener" class="btn btn-primary">
+                    直达官网（合作链接）↗
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="metrics-grid">
+          {dataMetrics.map((m) => (
+            <div class="card-dark metric-tile">
+              <span class="mono m-code">{m.code}</span>
+              <div class="m-num mono">{m.value}<span>{m.unit}</span></div>
+              <div class="m-label">{m.label}</div>
+              <div class="m-note">{m.note}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块七：线路与技术研究 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">05 · LINES & PROTOCOLS LAB</span>
+          <h2 class="section-title">线路架构与代理协议研究</h2>
+          <p class="section-subtitle">读懂跨境传输路径与现代加密协议差异，不被营销术语误导。</p>
+        </div>
+        <a href="/lines/" class="btn btn-outline">进入线路与协议知识库 →</a>
+      </div>
+
+      <NetworkTopologySVG />
+
+      <div class="tech-split">
+        <div>
+          <h3 class="sub-heading mono">NETWORK LINES · 主流网络线路 ({linesList.length})</h3>
+          <div class="tech-list">
+            {linesList.map((item) => (
+              <div class="card tech-item">
+                <div class="ti-head">
+                  <strong>{item.name}</strong>
+                  <span class="badge badge-orange">{item.short_tag}</span>
+                </div>
+                <p>{item.summary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 class="sub-heading mono">PROXY PROTOCOLS · 核心代理协议 ({protocolsList.length})</h3>
+          <div class="tech-list">
+            {protocolsList.map((item) => (
+              <div class="card tech-item">
+                <div class="ti-head">
+                  <strong>{item.name}</strong>
+                  <span class="badge badge-sage">{item.short_tag}</span>
+                </div>
+                <p>{item.summary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块八：客户端知识中心 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">06 · CLIENT & CORE ENCYCLOPEDIA</span>
+          <h2 class="section-title">客户端与代理内核知识中心</h2>
+          <p class="section-subtitle">清晰区分图形界面客户端、底层代理内核（Mihomo / sing-box / Xray-core）与订阅配置格式。</p>
+        </div>
+        <a href="/clients/#compat-tool" class="btn btn-primary">打开兼容性查询工具 →</a>
+      </div>
+
+      <div class="clients-grid">
+        {CLIENTS.map((c) => (
+          <a href={`/clients/${c.slug}/`} class="card card-interactive client-tile">
+            <div class="ct-top">
+              <span class="mono badge">{c.id}</span>
+              <span class={`badge ${c.type.includes('内核') ? 'badge-orange' : 'badge-sage'}`}>{c.type}</span>
+            </div>
+            <h3>{c.name}</h3>
+            <p>{c.positioning}</p>
+            <div class="ct-platforms mono">
+              {c.platforms.slice(0, 4).join(' · ')}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块九：风险观察 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">07 · RISK OBSERVATION DESK</span>
+          <h2 class="section-title">风险观察与替代方案研究</h2>
+          <p class="section-subtitle">以证据与审慎边界分析跑路风险、年付陷阱、域名失联与隐私安全，不制造无依据恐慌。</p>
+        </div>
+        <a href="/risk/" class="btn btn-outline">进入风险观察专题 →</a>
+      </div>
+
+      <div class="risk-summary-grid">
+        {RISK_OBSERVATIONS.map((r) => (
+          <article class="card risk-mini">
+            <div class="rm-top">
+              <span class="mono badge">{r.risk_id}</span>
+              <span class="badge badge-risk">{r.category}</span>
+            </div>
+            <h3>{r.title}</h3>
+            <p>{r.problem}</p>
+            <a href={`/articles/${r.related_article_slug}/`} class="rm-link">查看核查方法与应对措施 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块十：最新知识文章 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">08 · LATEST KNOWLEDGE BASE</span>
+          <h2 class="section-title">核心支柱文章与技术专题</h2>
+          <p class="section-subtitle">覆盖首批 20 篇核心选题，所有文章均采用 Answer-First 结构并附带证据来源与 FAQ。</p>
+        </div>
+        <a href="/guide/" class="btn btn-outline">浏览全部知识库 ({allArticles.length}) →</a>
+      </div>
+
+      <div class="articles-grid">
+        {allArticles.slice(0, 8).map((article) => (
+          <ArticleCard
+            href={`/articles/${article.id}/`}
+            articleId={article.data.articleId}
+            title={article.data.title}
+            description={article.data.description}
+            category={article.data.category}
+            updatedDate={article.data.updatedDate}
+            reviewStatus={article.data.reviewStatus}
+            tags={article.data.tags}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  .hero-main {
+    position: relative;
+    z-index: 20;
+    min-width: 0;
+  }
+
+  .hero-dossier {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+
+  .hero-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 900;
+  }
+
+  .hero-en {
+    display: block;
+    font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+    color: var(--ink-muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-top: 0.45rem;
+    font-weight: 600;
+  }
+
+  .hero-slogan {
+    margin: 1.1rem 0 0.6rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.12rem, 2vw, 1.35rem);
+    font-weight: 700;
+    color: var(--accent-orange);
+  }
+
+  .hero-desc {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.98rem;
+    max-width: 60ch;
+  }
+
+  .hero-search-wrap {
+    margin-top: 1.5rem;
+  }
+
+  .hero-quick-links {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .hero-dossier {
+    border-top: 3px solid var(--accent-orange-bright);
+  }
+
+  .dossier-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .dossier-code {
+    font-size: 0.72rem;
+    color: var(--accent-orange-bright);
+  }
+
+  .dossier-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.2rem;
+    color: var(--ink-on-dark);
+  }
+
+  .dossier-sub {
+    margin: 0 0 1.1rem;
+    font-size: 0.83rem;
+    color: var(--ink-on-dark-muted);
+    line-height: 1.6;
+  }
+
+  .dossier-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .d-stat {
+    background: #121519;
+    border: 1px solid var(--rule-dark);
+    padding: 0.75rem;
+    border-radius: 4px;
+  }
+
+  .d-val {
+    display: block;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--ink-on-dark);
+    line-height: 1.1;
+  }
+
+  .d-lbl {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-on-dark-muted);
+    margin-top: 0.25rem;
+  }
+
+  .dossier-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule-dark);
+    font-size: 0.85rem;
+  }
+
+  .dossier-links a {
+    color: #e8b068;
+  }
+
+  .dossier-links a:hover {
+    color: var(--ink-on-dark);
+  }
+
+  .dir-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .dir-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dir-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.65rem;
+  }
+
+  .dir-code {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-orange);
+  }
+
+  .dir-arrow {
+    color: var(--ink-muted);
+  }
+
+  .dir-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.06rem;
+  }
+
+  .dir-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-secondary);
+    line-height: 1.6;
+  }
+
+  .reports-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .rc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .rc-date {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .report-card h3 {
+    margin: 0 0 0.55rem;
+    font-size: 1.2rem;
+    line-height: 1.38;
+  }
+
+  .report-card h3 a:hover {
+    color: var(--accent-orange);
+  }
+
+  .rc-desc {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .rc-scope {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    background: var(--bg-canvas);
+    padding: 0.55rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 0.9rem;
+  }
+
+  .rc-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule-hairline);
+  }
+
+  .rc-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .rc-read {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--accent-orange);
+  }
+
+  .decision-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .dec-card h3 {
+    margin: 0.7rem 0 0.45rem;
+    font-size: 1.02rem;
+  }
+
+  .dec-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+  }
+
+  .brand-preview-row {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .bm-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .bm-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    background: var(--accent-orange);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .bm-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .brand-mini h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--ink-on-dark);
+  }
+
+  .brand-mini h3 small {
+    font-size: 0.8rem;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .bm-summary {
+    margin: 0 0 0.9rem;
+    font-size: 0.88rem;
+    color: var(--ink-on-dark-muted);
+    line-height: 1.7;
+  }
+
+  .bm-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.76rem;
+    color: #c2c8d0;
+    margin-bottom: 1.1rem;
+  }
+
+  .bm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+
+  .metric-tile {
+    padding: 1rem;
+  }
+
+  .m-code {
+    font-size: 0.68rem;
+    color: var(--accent-orange-bright);
+  }
+
+  .m-num {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--ink-on-dark);
+    line-height: 1.2;
+    margin-top: 0.25rem;
+  }
+
+  .m-num span {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-on-dark-muted);
+    margin-left: 0.2rem;
+  }
+
+  .m-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ink-on-dark);
+    margin-top: 0.2rem;
+  }
+
+  .m-note {
+    font-size: 0.73rem;
+    color: var(--ink-on-dark-muted);
+    margin-top: 0.2rem;
+  }
+
+  .tech-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .sub-heading {
+    margin: 0 0 0.9rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .tech-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .tech-item {
+    padding: 1rem 1.15rem;
+  }
+
+  .ti-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .tech-item p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+  }
+
+  .clients-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .client-tile {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ct-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .client-tile h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.05rem;
+  }
+
+  .client-tile p {
+    margin: 0 0 0.9rem;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    flex-grow: 1;
+  }
+
+  .ct-platforms {
+    font-size: 0.73rem;
+    color: var(--ink-muted);
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--rule-hairline);
+  }
+
+  .risk-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .risk-mini {
+    border-left: 3px solid var(--accent-risk);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rm-top {
+    display: flex;
+    gap: 0.45rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .risk-mini h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  .risk-mini p {
+    margin: 0 0 0.9rem;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    flex-grow: 1;
+  }
+
+  .rm-link {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--accent-risk);
+  }
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  @media (max-width: 1080px) {
+    .hero-grid,
+    .brand-preview-row,
+    .tech-split {
+      grid-template-columns: 1fr;
+    }
+    .dir-grid,
+    .decision-grid,
+    .clients-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .risk-summary-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dir-grid,
+    .decision-grid,
+    .clients-grid,
+    .reports-grid,
+    .articles-grid,
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENTS } from '@data/clients';
+
+export function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+const { client } = Astro.props;
+---
+
+<BaseLayout
+  title={`${client.name} 完整技术百科、协议兼容与故障排查`}
+  description={`${client.name}（${client.type}）独立知识档案：支持平台、内核关系、配置格式、代理协议支持、安装配置与常见问题排查指南。`}
+  canonicalPath={`/clients/${client.slug}/`}
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '客户端百科', href: '/clients/' }, { label: client.name }]} />
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.75rem;">
+        <span class="mono badge">{client.id}</span>
+        <span class={`badge ${client.type.includes('内核') ? 'badge-orange' : 'badge-sage'}`}>{client.type}</span>
+        <span class="mono badge">最后核实：{client.last_verified}</span>
+      </div>
+      <h1 class="section-title">{client.name} 技术百科档案</h1>
+      <p class="section-subtitle">{client.positioning}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container c-detail-grid">
+      <div class="card">
+        <span class="eyebrow">ARCHITECTURE & COMPATIBILITY</span>
+        <h2 style="margin:0.35rem 0 1rem;font-size:1.25rem;">核心参数与兼容关系</h2>
+        <ul class="c-list">
+          <li><strong>支持平台：</strong>{client.platforms.join('、')}</li>
+          <li><strong>内核关系：</strong>{client.core_relation}</li>
+          <li><strong>支持配置格式：</strong>{client.config_formats.join('、')}</li>
+          <li><strong>支持代理协议：</strong>{client.protocols.join('、')}</li>
+          <li><strong>版本更新动态：</strong>{client.release_notes_summary}</li>
+          <li>
+            <strong>官方来源：</strong>
+            <a href={client.official_repo} target="_blank" rel="noopener noreferrer" style="color:var(--accent-orange);text-decoration:underline;">
+              {client.official_repo}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">KEY HIGHLIGHTS</span>
+        <h2 style="margin:0.35rem 0 1rem;font-size:1.25rem;">功能特点与核心优势</h2>
+        <ul class="c-list">
+          {client.highlights.map((h) => <li>{h}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="container c-detail-grid" style="margin-top:1.25rem;">
+      <div class="card">
+        <span class="eyebrow">INSTALL & USAGE</span>
+        <h2 style="margin:0.35rem 0 0.85rem;font-size:1.2rem;">安装与基础使用说明</h2>
+        <p style="font-size:0.9rem;color:var(--ink-secondary);"><strong>安装途径：</strong>{client.installation_notes}</p>
+        <p style="font-size:0.9rem;color:var(--ink-secondary);margin-bottom:0;"><strong>日常使用：</strong>{client.usage_notes}</p>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">TROUBLESHOOTING</span>
+        <h2 style="margin:0.35rem 0 0.85rem;font-size:1.2rem;">常见问题与故障排查步骤</h2>
+        {client.common_issues.map((ci) => (
+          <div style="margin-bottom:0.75rem;padding-bottom:0.75rem;border-bottom:1px solid var(--rule-hairline);">
+            <strong style="font-size:0.9rem;">问题：{ci.issue}</strong>
+            <p style="margin:0.3rem 0 0;font-size:0.86rem;color:var(--ink-secondary);">排查：{ci.solution}</p>
+          </div>
+        ))}
+        <ol class="c-list" style="margin-top:0.75rem;">
+          {client.troubleshooting_steps.map((s) => <li>{s}</li>)}
+        </ol>
+      </div>
+    </div>
+
+    {client.related_article_slugs.length > 0 && (
+      <div class="container" style="margin-top:1.75rem;">
+        <div class="card">
+          <span class="eyebrow">RELATED TUTORIALS</span>
+          <h3 style="margin:0.35rem 0 0.75rem;">相关深度教程与专题文章</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+            {client.related_article_slugs.map((slug) => (
+              <a href={`/articles/${slug}/`} class="btn btn-outline">阅读专题：{slug} →</a>
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .c-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .c-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .c-list li {
+    margin-bottom: 0.5rem;
+  }
+
+  @media (max-width: 820px) {
+    .c-detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

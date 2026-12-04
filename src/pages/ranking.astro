@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import RankedBrandTable from '@components/RankedBrandTable.astro';
+---
+
+<BaseLayout
+  title="2026 机场综合排行榜：光年梯/极连云/快狸/速界/边缘节点/可信云排名"
+  description="2026 机场研究所综合排行榜：完整公开第 1 名光年梯、第 2 名极连云、第 3 名快狸、第 4 名速界、第 5 名边缘节点、第 6 名可信云的排序逻辑、折前月价、月流量与专属优惠码。"
+  canonicalPath="/ranking/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '机场推荐', href: '/recommend/' }, { label: '机场排行榜' }]} />
+      <span class="eyebrow">2026 RANKING · 实价排序与理由公开</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">2026 机场综合排行榜（第 1–6 名完整拆解）</h1>
+      <p class="section-subtitle">
+        榜单不是拍脑袋排出来的：光年梯（18元/120G）与极连云（18元/100G）凭借全场最低的每 GB 成本和最顺手的主力流量额度稳居前二；快狸与速界以 15 元/50G 拿下轻量低门槛第三、第四；边缘节点（25元/100G）作为进阶错峰档位居第五；可信云（15元/60G）作为 15 元区间补充备选排第六。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">RANKING TABLE & RATIONALE</span>
+          <h2 class="section-title">1–6 名完整价格、流量、优惠码与排名依据</h2>
+        </div>
+        <a href="/articles/airport-ranking-framework/" class="btn btn-primary">阅读 5000 字排行榜深评 →</a>
+      </div>
+
+      <RankedBrandTable showReasons={true} />
+    </div>
+  </section>
+</BaseLayout>

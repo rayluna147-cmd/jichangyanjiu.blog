@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+const PILLAR_MAP: Record<string, { href: string; label: string }> = {
+  recommend: { href: '/recommend/', label: '机场推荐' },
+  reviews: { href: '/speedtest/', label: '测试研究' },
+  price: { href: '/price/', label: '价格数据库' },
+  lines: { href: '/lines/', label: '线路协议' },
+  clients: { href: '/clients/', label: '客户端百科' },
+  guide: { href: '/guide/', label: '教程中心' },
+  risk: { href: '/risk/', label: '风险观察' },
+  research: { href: '/research/', label: '研究报告' },
+};
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+
+const relatedArticles = allArticles
+  .filter((a) => a.id !== article.id && (article.data.relatedSlugs.includes(a.id) || a.data.pillar === article.data.pillar))
+  .slice(0, 4)
+  .map((a) => ({
+    slug: a.id,
+    title: a.data.title,
+    category: a.data.category,
+    updatedDate: a.data.updatedDate,
+  }));
+
+const pillarMeta = PILLAR_MAP[article.data.pillar] ?? { href: '/guide/', label: '教程中心' };
+---
+
+<ArticleLayout
+  articleId={article.data.articleId}
+  title={article.data.title}
+  description={article.data.description}
+  category={article.data.category}
+  pillarHref={pillarMeta.href}
+  pillarLabel={pillarMeta.label}
+  author={article.data.author}
+  pubDate={article.data.pubDate}
+  updatedDate={article.data.updatedDate}
+  tags={article.data.tags}
+  directAnswer={article.data.directAnswer}
+  researchScope={article.data.researchScope}
+  reviewStatus={article.data.reviewStatus}
+  headings={headings}
+  evidence={article.data.evidence}
+  faq={article.data.faq}
+  references={article.data.references}
+  relatedArticles={relatedArticles}
+  canonicalPath={`/articles/${article.id}/`}
+>
+  <Content />
+</ArticleLayout>

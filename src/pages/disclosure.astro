@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE_CONFIG } from '@config/site';
+---
+
+<BaseLayout
+  title="商业合作披露声明"
+  description="机场研究所（jichangyanjiu.blog）商业合作推广链接标注规范、利益披露原则以及商业广告与独立评测隔离制度。"
+  canonicalPath="/disclosure/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '商业合作披露' }]} />
+      <span class="eyebrow">COMMERCIAL DISCLOSURE</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">商业合作与推广披露声明</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose" style="max-width:820px;margin-inline:auto;">
+      <h2>一、合作收益说明</h2>
+      <p>{SITE_CONFIG.commercialPartner.disclosureNote}</p>
+      <p>
+        当前本站配置的商业合作推广品牌为：<strong>{SITE_CONFIG.commercialPartner.brandName}</strong>。本站所有指向合作方的外部推广链接均统一采用新窗口打开，并严格附加 HTML 属性 <code>rel="nofollow sponsored noopener"</code>。
+      </p>
+
+      <h2>二、独立研究隔离原则</h2>
+      <ul>
+        <li>任何商业合作方均不得要求本站篡改独立实测数据、隐瞒已知缺陷或删除客观风险提示。</li>
+        <li>合作推广位均带有显著的「商业合作推广」徽章，绝不冒充官方渠道，也不将商业排序伪装为客观性能排名。</li>
+        <li>无论是否涉及合作推广，本站均坚持提醒读者：购买前自行核对服务商最新官网条款，优先选择月付或低周期试错，切忌盲目大额年付。</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

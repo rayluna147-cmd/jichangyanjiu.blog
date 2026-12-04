@@ -1,0 +1,73 @@
+---
+import { SITE_CONFIG } from '@config/site';
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+
+const fullItems: BreadcrumbItem[] = [{ label: '首页', href: '/' }, ...items];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: fullItems.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, SITE_CONFIG.domain).toString() } : {}),
+  })),
+};
+---
+
+<nav class="breadcrumb" aria-label="面包屑导航">
+  <ol>
+    {fullItems.map((item, idx) => (
+      <li>
+        {idx > 0 && <span class="sep" aria-hidden="true">/</span>}
+        {item.href && idx < fullItems.length - 1 ? (
+          <a href={item.href}>{item.label}</a>
+        ) : (
+          <span aria-current="page">{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+<style>
+  .breadcrumb ol {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent-orange);
+    text-decoration: underline;
+  }
+
+  .sep {
+    margin-right: 0.35rem;
+    opacity: 0.5;
+  }
+
+  [aria-current='page'] {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE_CONFIG } from '@config/site';
+import { BRANDS } from '@data/brands';
+import { CLIENTS } from '@data/clients';
+
+const articles = (await getCollection('articles', ({ data }) => !data.draft)).sort((a, b) =>
+  a.data.articleId.localeCompare(b.data.articleId)
+);
+const reports = await getCollection('research', ({ data }) => !data.draft);
+---
+
+<BaseLayout
+  title="HTML 网站地图"
+  description="机场研究所（jichangyanjiu.blog）完整 HTML 网站地图，覆盖全部一级栏目、品牌档案、客户端与内核百科、原创研究报告与深度文章。"
+  canonicalPath="/sitemap/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: 'HTML 网站地图' }]} />
+      <span class="eyebrow">SITE ARCHITECTURE MAP</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">全站 HTML 网站地图</h1>
+      <p class="section-subtitle">仅收录真实存在且结构完整的公开页面，与 XML Sitemap 保持一致。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container sm-grid">
+      <div class="card">
+        <h2 class="sm-h">核心栏目 ({SITE_CONFIG.primaryNav.length})</h2>
+        <ul>
+          {SITE_CONFIG.primaryNav.map((n) => (
+            <li><a href={n.href}>{n.label} — <span class="mono">{n.href}</span></a></li>
+          ))}
+          <li><a href="/ranking/">机场综合排行榜 — <span class="mono">/ranking/</span></a></li>
+          <li><a href="/methodology/">研究方法与证据体系 — <span class="mono">/methodology/</span></a></li>
+          <li><a href="/about/">关于我们与纠错 — <span class="mono">/about/</span></a></li>
+          <li><a href="/disclosure/">商业合作披露 — <span class="mono">/disclosure/</span></a></li>
+          <li><a href="/privacy/">隐私政策 — <span class="mono">/privacy/</span></a></li>
+          <li><a href="/disclaimer/">免责声明 — <span class="mono">/disclaimer/</span></a></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="sm-h">品牌档案 ({BRANDS.length}) 与客户端百科 ({CLIENTS.length})</h2>
+        <ul>
+          {BRANDS.map((b) => (
+            <li><a href={`/brands/${b.slug}/`}>[品牌] {b.brand_name}</a></li>
+          ))}
+          {CLIENTS.map((c) => (
+            <li><a href={`/clients/${c.slug}/`}>[{c.type}] {c.name}</a></li>
+          ))}
+        </ul>
+        <h2 class="sm-h" style="margin-top:1.5rem;">原创研究报告 ({reports.length})</h2>
+        <ul>
+          {reports.map((r) => (
+            <li><a href={`/research/${r.id}/`}>{r.data.reportCode} · {r.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="card" style="grid-column:1 / -1;">
+        <h2 class="sm-h">全部深度知识文章 ({articles.length})</h2>
+        <ul class="sm-art-list">
+          {articles.map((a) => (
+            <li><a href={`/articles/${a.id}/`}><span class="mono">{a.data.articleId}</span> · {a.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .sm-h {
+    margin: 0 0 0.85rem;
+    font-size: 1.12rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule-hairline);
+  }
+
+  .sm-grid ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  .sm-grid li {
+    margin-bottom: 0.45rem;
+  }
+
+  .sm-grid a:hover {
+    color: var(--accent-orange);
+    text-decoration: underline;
+  }
+
+  .sm-art-list {
+    columns: 2;
+    column-gap: 2rem;
+  }
+
+  @media (max-width: 780px) {
+    .sm-grid {
+      grid-template-columns: 1fr;
+    }
+    .sm-art-list {
+      columns: 1;
+    }
+  }
+</style>

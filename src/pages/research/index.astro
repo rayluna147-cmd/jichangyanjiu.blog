@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const reports = (await getCollection('research', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+---
+
+<BaseLayout
+  title="原创研究报告中心"
+  description="机场研究所原创行业观察、价格结构研究、跨境线路演进与 AI 网络连接专题研究报告，完整公开研究方法、数据来源与分析限制。"
+  canonicalPath="/research/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '研究报告' }]} />
+      <span class="eyebrow">PILLAR 09 · ORIGINAL RESEARCH REPORTS</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">原创研究报告档案（{reports.length} 份）</h1>
+      <p class="section-subtitle">
+        所有研究报告均遵循统一学术与科技编辑规范：前置核心结论（Answer-First）、明确研究方法与样本边界，并附带可核查参考来源。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container rep-list">
+      {reports.map((report) => (
+        <article class="card card-interactive rep-item">
+          <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.75rem;">
+            <span class="mono badge badge-orange">{report.data.reportCode}</span>
+            <span class="badge">{report.data.category}</span>
+            <span class="badge badge-sage">{report.data.reviewStatus}</span>
+            <span class="mono" style="margin-left:auto;font-size:0.76rem;color:var(--ink-muted);">更新 {report.data.updatedDate}</span>
+          </div>
+          <h2 style="margin:0 0 0.6rem;font-size:1.35rem;">
+            <a href={`/research/${report.id}/`}>{report.data.title}</a>
+          </h2>
+          <p style="margin:0 0 0.85rem;color:var(--ink-secondary);font-size:0.94rem;">{report.data.description}</p>
+          <p style="margin:0 0 0.9rem;font-size:0.84rem;color:var(--ink-muted);">
+            <strong>研究方法：</strong>{report.data.methodology}
+          </p>
+          <a href={`/research/${report.id}/`} class="btn btn-ink">阅读完整研究报告 →</a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rep-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+</style>

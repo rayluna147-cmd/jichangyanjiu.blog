@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { EVIDENCE_LEVELS } from '@data/tests';
+---
+
+<BaseLayout
+  title="研究方法与五级证据评测体系"
+  description="机场研究所（Jichang Research）公开编辑方法论：五级资料来源规范、独立实测边界声明、商业合作隔离制度与历史记录保留原则。"
+  canonicalPath="/methodology/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '研究方法' }]} />
+      <span class="eyebrow">EDITORIAL METHODOLOGY</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">研究方法与五级证据评测体系</h1>
+      <p class="section-subtitle">
+        机场研究所致力于建设可核查、可复核、可追溯的中文网络研究知识库。以下规范约束本站每一篇评测、品牌档案与风险报告的生产过程。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose" style="max-width:860px;margin-inline:auto;">
+      <h2>一、五级资料来源分级标准</h2>
+      <div class="table-wrap" style="margin-block:1.25rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>等级</th>
+              <th>类别</th>
+              <th>定义</th>
+              <th>约束规则</th>
+            </tr>
+          </thead>
+          <tbody>
+            {EVIDENCE_LEVELS.map((lv) => (
+              <tr>
+                <td><span class="badge badge-sage">{lv.code}</span></td>
+                <td><strong>{lv.title}</strong></td>
+                <td>{lv.definition}</td>
+                <td>{lv.usageRule}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>二、四项不可逾越的真实性红线</h2>
+      <ol>
+        <li><strong>无实测不标「亲测」</strong>：未在真实三网环境下执行并留存原始日志时，绝不编造带宽速率、延迟数值、丢包率或解锁比例。</li>
+        <li><strong>无官方资料不猜价格</strong>：品牌套餐与价格必须来自可核查的官方公开资料；缺失字段显式标记为「待核实」，且历史价格绝不冒充当前价格。</li>
+        <li><strong>风险观察审慎归因</strong>：不以单一匿名用户反馈断定服务商跑路，清晰区分短期维护、前端域名干扰与长期服务终止。</li>
+        <li><strong>商业推广与独立研究物理分离</strong>：所有商业合作链接均使用 <code>rel="nofollow sponsored noopener"</code> 并显著标注，绝不以返佣高低替代客观技术分析。</li>
+      </ol>
+
+      <h2>三、历史记录与持续复核机制</h2>
+      <p>
+        网络线路与服务商状态具有高度动态性。本站所有品牌档案、价格记录、测试日志与风险观察均记录明确的<strong>最后核实日期</strong>，并在后续复核时以增量时间轴形式追加，避免用新结论直接抹除历史变化轨迹。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

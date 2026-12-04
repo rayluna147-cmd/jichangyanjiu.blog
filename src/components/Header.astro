@@ -1,0 +1,354 @@
+---
+import { SITE_CONFIG } from '@config/site';
+
+export interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="header-top-strip">
+    <div class="container strip-inner">
+      <div class="strip-left">
+        <span class="mono">JICHANG RESEARCH LAB</span>
+        <span class="strip-sep">/</span>
+        <span>中文机场服务研究 · 线路技术 · 数据档案</span>
+      </div>
+      <div class="strip-right">
+        <span class="env-pill mono" title="当前为本地开发预验收环境，禁止搜索引擎索引">
+          ENV: LOCAL · NOINDEX
+        </span>
+        <a href="/methodology/" class="strip-link">评测证据标准</a>
+        <a href="/disclosure/" class="strip-link">商业合作披露</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container header-main">
+    <a href="/" class="brand-lockup" aria-label="机场研究所首页">
+      <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="8" fill="#121417" />
+        <path d="M12 18H52M12 32H52M12 46H52" stroke="#2D333B" stroke-width="1.2" />
+        <path d="M18 46L28 24L38 36L48 16" stroke="#E05A22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="18" cy="46" r="3.5" fill="#F6F4EF" />
+        <circle cx="28" cy="24" r="3.5" fill="#E05A22" />
+        <circle cx="38" cy="36" r="3.5" fill="#C98224" />
+        <circle cx="48" cy="16" r="4" fill="#F6F4EF" stroke="#E05A22" stroke-width="2" />
+      </svg>
+      <span class="brand-text">
+        <strong class="brand-zh">{SITE_CONFIG.brandZh}</strong>
+        <span class="brand-en mono">{SITE_CONFIG.brandEn}</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" aria-label="主导航">
+      {SITE_CONFIG.primaryNav.map((item) => {
+        const isActive =
+          item.href === '/'
+            ? currentPath === '/'
+            : currentPath.startsWith(item.href);
+        return (
+          <a href={item.href} class={`nav-link ${isActive ? 'is-active' : ''}`}>
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="header-actions">
+      <a href="/search/" class="search-trigger" aria-label="全站搜索">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20L16.2 16.2" stroke-linecap="round" />
+        </svg>
+        <span class="search-label">检索</span>
+      </a>
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="打开导航菜单"
+        id="mobile-menu-toggle"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-nav-drawer" hidden>
+    <div class="container drawer-inner">
+      <div class="drawer-grid">
+        {SITE_CONFIG.primaryNav.map((item) => {
+          const isActive =
+            item.href === '/'
+              ? currentPath === '/'
+              : currentPath.startsWith(item.href);
+          return (
+            <a href={item.href} class={`drawer-link ${isActive ? 'is-active' : ''}`}>
+              <span class="mono drawer-code">{item.code}</span>
+              <span>
+                <strong>{item.label}</strong>
+                <small>{item.description}</small>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+      <div class="drawer-foot">
+        <a href="/search/" class="btn btn-primary" style="width:100%;">进入全站检索中心</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  if (toggleBtn && drawer) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!expanded));
+      drawer.hidden = expanded;
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(245, 242, 235, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .header-top-strip {
+    background: var(--bg-ink);
+    color: var(--ink-on-dark-muted);
+    font-size: 0.74rem;
+    border-bottom: 1px solid var(--rule-dark);
+  }
+
+  .strip-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.35rem;
+  }
+
+  .strip-left,
+  .strip-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .strip-left .mono {
+    color: var(--ink-on-dark);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .strip-sep {
+    opacity: 0.4;
+  }
+
+  .env-pill {
+    color: #f4b25e;
+    background: rgba(244, 178, 94, 0.12);
+    border: 1px solid rgba(244, 178, 94, 0.3);
+    padding: 0.08rem 0.45rem;
+    border-radius: 3px;
+    font-size: 0.68rem;
+  }
+
+  .strip-link:hover {
+    color: var(--ink-on-dark);
+  }
+
+  .header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--header-height);
+  }
+
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+
+  .brand-zh {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+  }
+
+  .brand-en {
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.42rem 0.58rem;
+    border-radius: 3px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    color: var(--ink-primary);
+    background: var(--bg-surface-alt);
+  }
+
+  .nav-link.is-active {
+    color: var(--accent-orange);
+    background: var(--accent-orange-soft);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .search-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.75rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    background: var(--bg-surface);
+  }
+
+  .search-trigger:hover {
+    background: var(--bg-ink);
+    color: var(--ink-on-dark);
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 38px;
+    height: 36px;
+    padding: 0 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .mobile-menu-btn span {
+    display: block;
+    height: 2px;
+    background: var(--ink-primary);
+    width: 100%;
+  }
+
+  .mobile-drawer {
+    background: var(--bg-surface);
+    border-top: 1px solid var(--rule-hairline);
+    border-bottom: 2px solid var(--rule-strong);
+    padding-block: 1.25rem;
+  }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  .drawer-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.7rem;
+    border: 1px solid var(--rule-hairline);
+    border-radius: 4px;
+    background: var(--bg-canvas);
+  }
+
+  .drawer-link.is-active {
+    border-color: var(--accent-orange);
+    background: var(--accent-orange-soft);
+  }
+
+  .drawer-code {
+    font-size: 0.72rem;
+    color: var(--accent-orange);
+    padding-top: 2px;
+  }
+
+  .drawer-link strong {
+    display: block;
+    font-size: 0.92rem;
+  }
+
+  .drawer-link small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .drawer-foot {
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 1120px) {
+    .primary-nav {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .strip-left span:not(.mono),
+    .strip-link {
+      display: none;
+    }
+    .drawer-grid {
+      grid-template-columns: 1fr;
+    }
+    .search-label {
+      display: none;
+    }
+  }
+</style>

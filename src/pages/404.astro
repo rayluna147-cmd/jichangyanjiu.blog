@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的页面不存在或已迁移，请返回机场研究所首页或使用全站检索查找相关资料。"
+  canonicalPath="/404/"
+  noindexOverride={true}
+>
+  <section class="section lab-grid-bg" style="min-height:55vh;display:flex;align-items:center;">
+    <div class="container" style="max-width:640px;">
+      <span class="mono badge badge-risk">ERROR 404 · NOT FOUND</span>
+      <h1 class="section-title" style="margin-top:0.75rem;">未找到该研究档案或页面</h1>
+      <p class="section-subtitle">
+        该路径可能已变更或尚未建立。您可以通过全站检索或网站地图定位所需的品牌档案、客户端百科或深度研究文章。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1.5rem;">
+        <a href="/" class="btn btn-primary">返回首页</a>
+        <a href="/search/" class="btn btn-ink">进入全站检索</a>
+        <a href="/sitemap/" class="btn btn-outline">查看 HTML 网站地图</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="免责声明"
+  description="机场研究所（jichangyanjiu.blog）内容研究性质声明、网络技术科普边界、价格变动说明与消费风险提示。"
+  canonicalPath="/disclaimer/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '免责声明' }]} />
+      <span class="eyebrow">DISCLAIMER</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">免责声明</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose" style="max-width:820px;margin-inline:auto;">
+      <h2>一、信息与研究性质</h2>
+      <p>
+        本站发布的所有线路架构科普、代理协议解析、客户端配置说明、价格核算方法与风险观察报告均仅供网络技术研究与信息参考之用。访问者在使用任何第三方网络服务与开源软件时，应自觉遵守所在国家与地区的适用法律法规。
+      </p>
+      <h2>二、第三方服务变动与消费风险</h2>
+      <p>
+        第三方网络服务商的套餐价格、节点线路、流媒体及 AI 解锁能力随时可能变动甚至发生服务中断。本站不对任何第三方服务商的持续运营能力、退款履约或数据安全提供担保。请在独立判断与风险可控前提下做出消费决策。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,156 @@
+---
+import { SITE_CONFIG } from '@config/site';
+---
+
+<footer class="site-footer section-dark">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="eyebrow">JICHANG RESEARCH · EST. 2026</div>
+      <h2 class="footer-title">{SITE_CONFIG.brandZh}</h2>
+      <p class="footer-desc">
+        专注机场服务研究、线路技术原理、结构化品牌与价格档案及代理客户端知识库的中文独立科技研究平台。所有商业合作推广均明确标注，并与独立研究体系严格分离。
+      </p>
+      <p class="footer-slogan mono">「{SITE_CONFIG.slogan}」</p>
+    </div>
+
+    <div class="footer-col">
+      <h3 class="footer-heading mono">核心研究栏目</h3>
+      <ul>
+        <li><a href="/recommend/">机场推荐与决策</a></li>
+        <li><a href="/ranking/">机场综合排行榜</a></li>
+        <li><a href="/brands/">机场品牌档案库</a></li>
+        <li><a href="/speedtest/">测试研究与证据</a></li>
+        <li><a href="/price/">价格数据库与计算器</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3 class="footer-heading mono">技术与风险知识库</h3>
+      <ul>
+        <li><a href="/lines/">线路与代理协议</a></li>
+        <li><a href="/clients/">客户端与内核百科</a></li>
+        <li><a href="/guide/">新手入门与故障排查</a></li>
+        <li><a href="/risk/">风险观察与替代方案</a></li>
+        <li><a href="/research/">原创研究报告</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3 class="footer-heading mono">编辑规范与治理</h3>
+      <ul>
+        <li><a href="/methodology/">研究方法与五级证据体系</a></li>
+        <li><a href="/about/">关于我们与联系方式</a></li>
+        <li><a href="/about/#corrections">内容纠错与资料提交</a></li>
+        <li><a href="/disclosure/">商业合作披露声明</a></li>
+        <li><a href="/privacy/">隐私政策</a></li>
+        <li><a href="/disclaimer/">免责声明</a></li>
+        <li><a href="/sitemap/">HTML 网站地图</a></li>
+        <li><a href="/rss.xml">RSS 订阅源</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <div>
+      <span class="mono">© 2026 {SITE_CONFIG.brandZh} ({SITE_CONFIG.brandEn}) · jichangyanjiu.blog</span>
+    </div>
+    <div class="footer-meta mono">
+      <span>纠错反馈：{SITE_CONFIG.contact.correctionsEmail}</span>
+      <span>·</span>
+      <span>当前索引状态：NOINDEX（本地验收阶段）</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: 3.5rem;
+    padding-bottom: 2rem;
+    border-top: 3px solid var(--accent-orange);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 2.25rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--rule-dark);
+  }
+
+  .footer-title {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 1.45rem;
+    color: var(--ink-on-dark);
+  }
+
+  .footer-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-on-dark-muted);
+    line-height: 1.75;
+  }
+
+  .footer-slogan {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    color: #e8b068;
+  }
+
+  .footer-heading {
+    margin: 0 0 0.9rem;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-on-dark);
+    text-transform: uppercase;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .footer-col a {
+    font-size: 0.88rem;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .footer-col a:hover {
+    color: var(--accent-orange-bright);
+  }
+
+  .footer-bottom {
+    padding-top: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 960px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

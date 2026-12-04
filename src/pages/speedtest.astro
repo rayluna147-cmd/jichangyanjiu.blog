@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { EVIDENCE_LEVELS, TEST_RECORDS } from '@data/tests';
+
+const reviewArticles = (await getCollection('articles', ({ data }) => !data.draft && data.pillar === 'reviews')).sort(
+  (a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+---
+
+<BaseLayout
+  title="测试研究与五级证据评测体系"
+  description="机场研究所测试研究实验室：公开五级资料来源标准、三网晚高峰测速方法论、测试限制声明与历史实测档案库。"
+  canonicalPath="/speedtest/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '测试研究' }]} />
+      <span class="eyebrow">PILLAR 03 · EVIDENCE-BASED EVALUATION</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">测试研究与五级证据评测体系</h1>
+      <p class="section-subtitle">
+        这是机场研究所区别于普通推荐博客的核心工程：严格区分官方宣称、第三方资料、本站独立实测、用户反馈与编辑分析，绝不伪造任何测速图片、带宽数字或解锁率。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">FIVE-LEVEL EVIDENCE SYSTEM</span>
+          <h2 class="section-title">五类资料来源分级规范</h2>
+        </div>
+        <a href="/methodology/" class="btn btn-outline">阅读完整编辑方法论 →</a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>等级代码</th>
+              <th>资料类别</th>
+              <th>定义与涵盖范围</th>
+              <th>编辑部使用约束</th>
+            </tr>
+          </thead>
+          <tbody>
+            {EVIDENCE_LEVELS.map((lv) => (
+              <tr>
+                <td><span class="badge badge-sage">{lv.code}</span></td>
+                <td><strong>{lv.title}</strong></td>
+                <td>{lv.definition}</td>
+                <td>{lv.usageRule}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">INDEPENDENT TEST LOGS</span>
+          <h2 class="section-title">独立实测记录库（当前已归档：{TEST_RECORDS.length} 条）</h2>
+        </div>
+      </div>
+
+      <div class="card" style="border-left:4px solid var(--accent-amber);">
+        <h3 style="margin-top:0;">实测记录待录入透明说明</h3>
+        <p style="font-size:0.92rem;color:var(--ink-secondary);">
+          当前为项目首期基础建设与方法论落地阶段，尚未在三网（中国电信、中国联通、中国移动）真实宽带环境下采集并归档原始测速日志。为守住研究诚信底线，此处<strong>不填充任何模拟测速数字或虚构节点截图</strong>。
+        </p>
+        <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:0;">
+          后续每条实测记录将强制包含 13 项字段：测试对象、测试日期、时间段（含晚高峰 20:00–23:30）、地区、宽带运营商、设备、客户端与内核版本、测试方法、测试工具、结果摘要、原始日志索引、可证明边界与不可证明边界。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">METHODOLOGY & ANALYSIS</span>
+          <h2 class="section-title">测试研究相关深度文章</h2>
+        </div>
+      </div>
+      <div class="art-grid">
+        {reviewArticles.map((a) => (
+          <ArticleCard
+            href={`/articles/${a.id}/`}
+            articleId={a.data.articleId}
+            title={a.data.title}
+            description={a.data.description}
+            category={a.data.category}
+            updatedDate={a.data.updatedDate}
+            reviewStatus={a.data.reviewStatus}
+            tags={a.data.tags}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .art-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  @media (max-width: 760px) {
+    .art-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

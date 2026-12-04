@@ -1,0 +1,52 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const reports = await getCollection('research', ({ data }) => !data.draft);
+  return reports.map((report) => ({
+    params: { slug: report.id },
+    props: { report },
+  }));
+}
+
+const { report } = Astro.props;
+const { Content, headings } = await render(report);
+const allArticles = await getCollection('articles', ({ data }) => !data.draft);
+const relatedArticles = allArticles
+  .filter((a) => report.data.relatedSlugs.includes(a.id))
+  .map((a) => ({
+    slug: a.id,
+    title: a.data.title,
+    category: a.data.category,
+    updatedDate: a.data.updatedDate,
+  }));
+---
+
+<ArticleLayout
+  articleId={report.data.articleId}
+  title={report.data.title}
+  description={report.data.description}
+  category={report.data.category}
+  pillarHref="/research/"
+  pillarLabel="研究报告"
+  author={report.data.author}
+  pubDate={report.data.pubDate}
+  updatedDate={report.data.updatedDate}
+  tags={report.data.tags}
+  directAnswer={report.data.directAnswer}
+  researchScope={report.data.researchScope}
+  reviewStatus={report.data.reviewStatus}
+  headings={headings}
+  evidence={report.data.evidence}
+  faq={report.data.faq}
+  references={report.data.references}
+  relatedArticles={relatedArticles}
+  canonicalPath={`/research/${report.id}/`}
+  isResearchReport={true}
+  reportCode={report.data.reportCode}
+  methodology={report.data.methodology}
+  dataLimitation={report.data.dataLimitation}
+>
+  <Content />
+</ArticleLayout>

@@ -1,0 +1,11 @@
+# jichangyanjiu.blog — 机场研究所
+# 当前处于本地开发与预上线验收阶段（indexable: false）
+# 正式上线授权前禁止搜索引擎抓取与索引
+User-agent: *
+Disallow: /
+
+# 正式上线后将切换为：
+# User-agent: *
+# Allow: /
+# Disallow: /search/
+# Sitemap: https://jichangyanjiu.blog/sitemap-index.xml

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="隐私政策"
+  description="机场研究所（jichangyanjiu.blog）隐私保护政策：纯静态架构说明、本地交互计算声明与外部链接隐私边界。"
+  canonicalPath="/privacy/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '隐私政策' }]} />
+      <span class="eyebrow">PRIVACY POLICY</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">隐私政策</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prose" style="max-width:820px;margin-inline:auto;">
+      <h2>一、零追踪纯静态架构</h2>
+      <p>
+        机场研究所采用 Astro 静态站点生成（SSG）架构构建。本站不要求用户注册账号，不收集用户真实姓名、手机号、支付凭证或代理订阅链接。
+      </p>
+      <h2>二、本地计算工具说明</h2>
+      <p>
+        本站提供的全站检索、每GB价格计算器、多套餐横向比较器及客户端兼容性查询工具均完全在您的浏览器本地内存中运行，您输入的参数不会上传至本站服务器。
+      </p>
+      <h2>三、外部链接边界</h2>
+      <p>
+        当您点击本站包含的外部文档链接或商业合作推广链接跳转至第三方网站后，适用该第三方网站的独立隐私政策，请勿在不同第三方平台复用相同敏感密码。
+      </p>
+    </div>
+  </section>
+</BaseLayout>

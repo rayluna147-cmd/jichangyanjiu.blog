@@ -1,0 +1,116 @@
+---
+export interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+export interface Props {
+  items: FAQItem[];
+  title?: string;
+  includeSchema?: boolean;
+}
+
+const { items, title = '常见问题解答 (FAQ)', includeSchema = true } = Astro.props;
+
+const faqSchema =
+  includeSchema && items.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: items.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      }
+    : null;
+---
+
+{items.length > 0 && (
+  <section class="faq-block" aria-label={title}>
+    <div class="eyebrow">FREQUENTLY ASKED QUESTIONS</div>
+    <h2 class="faq-heading">{title}</h2>
+    <div class="faq-list">
+      {items.map((item, idx) => (
+        <details class="faq-item" open={idx === 0}>
+          <summary>
+            <span class="mono faq-num">Q{String(idx + 1).padStart(2, '0')}</span>
+            <span class="faq-q">{item.question}</span>
+          </summary>
+          <div class="faq-a">
+            <p>{item.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+    {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+  </section>
+)}
+
+<style>
+  .faq-block {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .faq-heading {
+    margin: 0.35rem 0 1.25rem;
+    font-size: 1.4rem;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .faq-item {
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-hairline);
+    border-radius: var(--radius-sm);
+    padding: 0.95rem 1.15rem;
+  }
+
+  .faq-item[open] {
+    border-color: var(--rule-strong);
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-weight: 700;
+    list-style: none;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-num {
+    color: var(--accent-orange);
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+
+  .faq-q {
+    font-size: 0.98rem;
+  }
+
+  .faq-a {
+    margin-top: 0.7rem;
+    padding-left: 2.2rem;
+    color: var(--ink-secondary);
+    font-size: 0.93rem;
+    line-height: 1.75;
+  }
+
+  .faq-a p {
+    margin: 0;
+  }
+</style>

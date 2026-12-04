@@ -1,0 +1,206 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { CLIENTS } from '@data/clients';
+
+const clientArticles = (await getCollection('articles', ({ data }) => !data.draft && data.pillar === 'clients')).sort(
+  (a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+---
+
+<BaseLayout
+  title="代理客户端与内核百科及兼容性查询工具"
+  description="系统梳理 Clash Verge Rev、Mihomo、sing-box、Xray-core、v2rayN、Shadowrocket、Stash、Hiddify 的平台、内核、协议与订阅格式兼容性。"
+  canonicalPath="/clients/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '客户端百科' }]} />
+      <span class="eyebrow">PILLAR 06 · CLIENT & CORE ENCYCLOPEDIA</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">代理客户端与底层内核知识库</h1>
+      <p class="section-subtitle">
+        严格区分<strong>图形客户端（GUI）</strong>、<strong>代理内核（Core）</strong>、<strong>订阅配置格式</strong>与<strong>代理协议</strong>。下方提供交互式兼容性查询工具，可按操作系统、协议与配置格式精准匹配。
+      </p>
+    </div>
+  </section>
+
+  <!-- 交互式兼容性查询工具 -->
+  <section class="section" id="compat-tool">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">INTERACTIVE TOOL · COMPATIBILITY MATRIX</span>
+          <h2 class="section-title">客户端 / 内核兼容性查询器</h2>
+        </div>
+      </div>
+
+      <div class="compat-filters">
+        <select id="cf-os" aria-label="按操作系统筛选">
+          <option value="">全部操作系统</option>
+          <option value="Windows">Windows</option>
+          <option value="macOS">macOS</option>
+          <option value="iOS">iOS</option>
+          <option value="Android">Android</option>
+          <option value="Linux">Linux</option>
+        </select>
+        <select id="cf-type" aria-label="按类型筛选">
+          <option value="">全部类型（GUI + 内核）</option>
+          <option value="客户端">客户端 (GUI)</option>
+          <option value="代理内核">代理内核 (Core)</option>
+        </select>
+        <select id="cf-proto" aria-label="按代理协议筛选">
+          <option value="">全部代理协议</option>
+          <option value="Shadowsocks">Shadowsocks</option>
+          <option value="Trojan">Trojan</option>
+          <option value="VLESS">VLESS / REALITY</option>
+          <option value="Hysteria2">Hysteria2</option>
+          <option value="AnyTLS">AnyTLS</option>
+          <option value="TUIC">TUIC</option>
+        </select>
+        <select id="cf-fmt" aria-label="按配置格式筛选">
+          <option value="">全部配置格式</option>
+          <option value="Clash YAML">Clash / Mihomo YAML</option>
+          <option value="sing-box JSON">sing-box JSON</option>
+          <option value="Xray JSON">Xray JSON</option>
+          <option value="Base64">通用 Base64 订阅</option>
+        </select>
+      </div>
+
+      <div class="mono" id="cf-count" style="font-size:0.8rem;color:var(--ink-muted);margin:0.85rem 0 1rem;">
+        当前显示全部 {CLIENTS.length} 款客户端与内核档案
+      </div>
+
+      <div class="clients-cards" id="clients-grid">
+        {CLIENTS.map((c) => (
+          <article
+            class="card card-interactive client-card"
+            data-os={c.platforms.join('|')}
+            data-type={c.type}
+            data-proto={c.protocols.join('|')}
+            data-fmt={c.config_formats.join('|')}
+          >
+            <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.65rem;">
+              <span class="mono badge">{c.id}</span>
+              <span class={`badge ${c.type.includes('内核') ? 'badge-orange' : 'badge-sage'}`}>{c.type}</span>
+            </div>
+            <h3 style="margin:0 0 0.45rem;font-size:1.18rem;">
+              <a href={`/clients/${c.slug}/`}>{c.name}</a>
+            </h3>
+            <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--ink-secondary);">{c.positioning}</p>
+            <div class="c-meta">
+              <div><strong>支持平台：</strong>{c.platforms.join(' / ')}</div>
+              <div><strong>配置格式：</strong>{c.config_formats.join('、')}</div>
+              <div><strong>内核关系：</strong>{c.core_relation}</div>
+            </div>
+            <div style="margin-top:0.9rem;padding-top:0.75rem;border-top:1px solid var(--rule-hairline);display:flex;justify-content:space-between;align-items:center;">
+              <a href={`/clients/${c.slug}/`} style="font-weight:700;font-size:0.86rem;color:var(--accent-orange);">进入独立百科详情 →</a>
+              <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">核实 {c.last_verified}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div id="cf-empty" class="card" hidden>当前筛选组合下暂无匹配客户端，请放宽协议或配置格式条件。</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">CLIENT & CORE GUIDES</span>
+          <h2 class="section-title">客户端、内核与配置深度百科</h2>
+        </div>
+      </div>
+      <div class="clients-cards">
+        {clientArticles.map((a) => (
+          <ArticleCard
+            href={`/articles/${a.id}/`}
+            articleId={a.data.articleId}
+            title={a.data.title}
+            description={a.data.description}
+            category={a.data.category}
+            updatedDate={a.data.updatedDate}
+            reviewStatus={a.data.reviewStatus}
+            tags={a.data.tags}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const osEl = document.getElementById('cf-os') as HTMLSelectElement | null;
+  const typeEl = document.getElementById('cf-type') as HTMLSelectElement | null;
+  const protoEl = document.getElementById('cf-proto') as HTMLSelectElement | null;
+  const fmtEl = document.getElementById('cf-fmt') as HTMLSelectElement | null;
+  const countEl = document.getElementById('cf-count');
+  const emptyEl = document.getElementById('cf-empty');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.client-card'));
+
+  function filterClients() {
+    const os = osEl?.value ?? '';
+    const tp = typeEl?.value ?? '';
+    const pr = protoEl?.value ?? '';
+    const fm = fmtEl?.value ?? '';
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const okOs = !os || (card.dataset.os ?? '').includes(os);
+      const okTp = !tp || (card.dataset.type ?? '').includes(tp);
+      const okPr = !pr || (card.dataset.proto ?? '').includes(pr);
+      const okFm = !fm || (card.dataset.fmt ?? '').includes(fm);
+      const show = okOs && okTp && okPr && okFm;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+
+    if (countEl) countEl.textContent = `当前匹配 ${visible} / ${cards.length} 款客户端与内核档案`;
+    if (emptyEl) emptyEl.hidden = visible > 0;
+  }
+
+  [osEl, typeEl, protoEl, fmtEl].forEach((el) => el?.addEventListener('change', filterClients));
+</script>
+
+<style>
+  .compat-filters {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
+  }
+
+  .compat-filters select {
+    padding: 0.72rem 0.9rem;
+    border: 2px solid var(--rule-strong);
+    border-radius: 4px;
+    background: var(--bg-surface);
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+
+  .clients-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.15rem;
+  }
+
+  .c-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    background: var(--bg-canvas);
+    padding: 0.75rem;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 860px) {
+    .compat-filters,
+    .clients-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

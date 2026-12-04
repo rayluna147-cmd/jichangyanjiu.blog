@@ -1,0 +1,83 @@
+---
+export interface Props {
+  href: string;
+  articleId: string;
+  title: string;
+  description: string;
+  category: string;
+  updatedDate: string;
+  reviewStatus?: string;
+  tags?: string[];
+}
+
+const { href, articleId, title, description, category, updatedDate, reviewStatus, tags = [] } = Astro.props;
+---
+
+<article class="article-card card card-interactive">
+  <div class="ac-top">
+    <span class="mono badge">{articleId}</span>
+    <span class="badge badge-orange">{category}</span>
+    {reviewStatus && <span class="badge badge-sage">{reviewStatus}</span>}
+  </div>
+  <h3 class="ac-title">
+    <a href={href}>{title}</a>
+  </h3>
+  <p class="ac-desc">{description}</p>
+  <div class="ac-foot">
+    <div class="ac-tags">
+      {tags.slice(0, 3).map((tag) => <span class="ac-tag">#{tag}</span>)}
+    </div>
+    <span class="mono ac-date">更新 {updatedDate}</span>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .ac-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .ac-title {
+    margin: 0 0 0.55rem;
+    font-size: 1.08rem;
+    line-height: 1.4;
+  }
+
+  .ac-title a:hover {
+    color: var(--accent-orange);
+  }
+
+  .ac-desc {
+    margin: 0 0 1rem;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+    flex-grow: 1;
+  }
+
+  .ac-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule-hairline);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .ac-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+</style>

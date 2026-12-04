@@ -1,0 +1,91 @@
+---
+export interface EvidenceItem {
+  claim: string;
+  sourceLevel: 'A-官方资料' | 'B-第三方资料' | 'C-独立实测' | 'D-用户反馈' | 'E-编辑分析';
+  verificationStatus: '已核实' | '待补充实测' | '存在限制';
+  detail: string;
+}
+
+export interface Props {
+  items: EvidenceItem[];
+  title?: string;
+}
+
+const { items, title = '本文证据来源与核查状态（五级证据体系）' } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="evidence-panel" aria-label={title}>
+    <div class="ep-head">
+      <div>
+        <span class="eyebrow">EVIDENCE LEDGER</span>
+        <h3>{title}</h3>
+      </div>
+      <a href="/methodology/" class="mono ep-link">查看五级证据规范 →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>核心论断 / 维度</th>
+            <th>资料来源等级</th>
+            <th>核查状态</th>
+            <th>依据说明与边界</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr>
+              <td><strong>{item.claim}</strong></td>
+              <td><span class="badge badge-sage">{item.sourceLevel}</span></td>
+              <td>
+                <span
+                  class={`badge ${
+                    item.verificationStatus === '已核实'
+                      ? 'badge-sage'
+                      : item.verificationStatus === '待补充实测'
+                        ? 'badge-amber'
+                        : 'badge-risk'
+                  }`}
+                >
+                  {item.verificationStatus}
+                </span>
+              </td>
+              <td>{item.detail}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}
+
+<style>
+  .evidence-panel {
+    margin-block: 2rem;
+    padding: 1.35rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-hairline);
+    border-top: 3px solid var(--accent-sage);
+    border-radius: var(--radius-sm);
+  }
+
+  .ep-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .ep-head h3 {
+    margin: 0.3rem 0 0;
+    font-size: 1.15rem;
+  }
+
+  .ep-link {
+    font-size: 0.78rem;
+    color: var(--accent-orange);
+  }
+</style>

@@ -1,0 +1,539 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { PACKAGES, PRICE_HISTORY, formatPrice, calcCostPerGB } from '@data/packages';
+---
+
+<BaseLayout
+  title="机场价格数据库、每GB成本计算器与套餐比较器"
+  description="已核录光年梯、极连云、快狸、速界、边缘节点、可信云 6 家真实折前月付价格与月流量，提供每GB成本计算器与多套餐横向比较器。"
+  canonicalPath="/price/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '价格数据库' }]} />
+      <span class="eyebrow">PILLAR 04 · PRICING LAB & CALCULATORS</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">机场价格数据库与消费决策工具箱</h1>
+      <p class="section-subtitle">
+        价格展示统一遵循 <strong>月付 → 季付 → 年付 → 一次性</strong> 顺序。当前已核录入库 <strong>{PACKAGES.length}</strong> 条真实折前月付套餐，支持一键导入下方横向比较器或自行按节点倍率折算真实每 GB 单价。
+      </p>
+    </div>
+  </section>
+
+  <!-- 已核录官方月付套餐价目表 -->
+  <section class="section" id="verified-packages">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">VERIFIED PACKAGES · 已入库 6 家折前月付价目</span>
+          <h2 class="section-title">月付 → 季付 → 年付 → 一次性标准价目库</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>顺位</th>
+              <th>套餐名称</th>
+              <th>月付（折前）</th>
+              <th>季付</th>
+              <th>年付</th>
+              <th>一次性</th>
+              <th>每月流量</th>
+              <th>1x 基准每 GB</th>
+              <th>优惠码 / 操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PACKAGES.map((p) => {
+              const perGb = calcCostPerGB(p.monthly_price, p.traffic_gb, 1);
+              return (
+                <tr>
+                  <td class="mono"><strong>#{p.rank}</strong></td>
+                  <td>
+                    <a href={`/brands/${p.brand_slug}/`} style="font-weight:700;">{p.package_name}</a>
+                  </td>
+                  <td class="mono" style="font-weight:700;">{formatPrice(p.monthly_price, p.currency)}</td>
+                  <td class="mono" style="color:var(--ink-muted);">{formatPrice(p.quarterly_price, p.currency)}</td>
+                  <td class="mono" style="color:var(--ink-muted);">{formatPrice(p.annual_price, p.currency)}</td>
+                  <td class="mono" style="color:var(--ink-muted);">{formatPrice(p.one_time_price, p.currency)}</td>
+                  <td class="mono">{p.traffic_gb} GB</td>
+                  <td class="mono" style="font-weight:700;color:var(--accent-orange);">
+                    {perGb !== null ? `¥${perGb.toFixed(4)}` : '待核实'}
+                  </td>
+                  <td>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;">
+                      {p.coupon_code && <span class="mono badge badge-orange">{p.coupon_code}</span>}
+                      {p.affiliate_url && (
+                        <a
+                          href={p.affiliate_url}
+                          target="_blank"
+                          rel="nofollow sponsored noopener"
+                          class="btn btn-primary"
+                          style="padding:0.32rem 0.65rem;font-size:0.78rem;"
+                        >
+                          直达 ↗
+                        </a>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工具一：每GB真实成本计算器 -->
+  <section class="section" id="calculator">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">TOOL 01 · COST PER GB CALCULATOR</span>
+          <h2 class="section-title">每 GB 真实流量成本计算器</h2>
+          <p class="section-subtitle">公式：真实每GB成本 = 套餐价格 ÷ (标称可用流量 ÷ 常用节点倍率)。同时折算月均花费与预付资金敞口。</p>
+        </div>
+      </div>
+
+      <div class="calc-grid">
+        <div class="card">
+          <div class="form-grid">
+            <label>
+              <span class="mono">套餐价格（元 / CNY）</span>
+              <input id="calc-price" type="number" min="1" step="0.5" value="18" />
+            </label>
+            <label>
+              <span class="mono">计费周期</span>
+              <select id="calc-cycle">
+                <option value="1" selected>月付（1个月）</option>
+                <option value="3">季付（3个月）</option>
+                <option value="12">年付（12个月）</option>
+                <option value="0">一次性流量包（不限时）</option>
+              </select>
+            </label>
+            <label>
+              <span class="mono">每周期标称流量（GB）</span>
+              <input id="calc-gb" type="number" min="1" step="10" value="120" />
+            </label>
+            <label>
+              <span class="mono">常用节点倍率</span>
+              <select id="calc-mult">
+                <option value="0.5">0.5x（低倍率直连/下载节点）</option>
+                <option value="1" selected>1.0x（常规标准倍率）</option>
+                <option value="1.5">1.5x（中转/轻专线节点）</option>
+                <option value="2">2.0x（IEPL 专线常见倍率）</option>
+                <option value="3">3.0x（高端稀缺落地节点）</option>
+                <option value="5">5.0x（超高倍率节点）</option>
+              </select>
+            </label>
+          </div>
+          <p class="calc-note">
+            说明：默认载入第 1 名光年梯（折前 18 元 / 120G）作为起点，你可以自由改成折后实付价格或换算其他 5 家套餐在 1.5x/2x 倍率下的真实成本。
+          </p>
+        </div>
+
+        <div class="card-dark calc-result">
+          <span class="mono" style="font-size:0.72rem;color:var(--accent-orange-bright);">REAL-TIME COST OUTPUT</span>
+          <div class="res-big mono" id="res-per-gb">¥0.1500 <span>/ 实际 GB</span></div>
+          <div class="res-rows">
+            <div class="res-row">
+              <span>折算倍率后有效总流量</span>
+              <strong class="mono" id="res-eff-gb">120.0 GB</strong>
+            </div>
+            <div class="res-row">
+              <span>折合月均花费</span>
+              <strong class="mono" id="res-monthly">¥18.00 / 月</strong>
+            </div>
+            <div class="res-row">
+              <span>单次预付资金敞口</span>
+              <strong class="mono" id="res-exposure">¥18.00（低风险试错区间）</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工具二：多套餐横向比较器 -->
+  <section class="section" id="comparator">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">TOOL 02 · PACKAGE COMPARATOR</span>
+          <h2 class="section-title">多套餐横向比较器（支持自定义新增对比）</h2>
+          <p class="section-subtitle">已预载入库 6 家折前月付数据并按单 GB 成本排序，你也可以自由添加折后价或其他候选套餐。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <form id="comp-form" class="comp-form">
+          <input id="cf-name" type="text" placeholder="套餐名称（如：光年梯折后月付）" required />
+          <input id="cf-price" type="number" min="1" step="0.5" placeholder="价格(元)" required />
+          <select id="cf-cycle" aria-label="周期">
+            <option value="1">月付</option>
+            <option value="3">季付</option>
+            <option value="12">年付</option>
+            <option value="0">一次性</option>
+          </select>
+          <input id="cf-gb" type="number" min="1" placeholder="单月/总流量(GB)" required />
+          <input id="cf-mult" type="number" min="0.1" step="0.1" value="1" placeholder="倍率" required />
+          <input id="cf-dev" type="text" placeholder="优惠码/备注（选填）" />
+          <button type="submit" class="btn btn-primary">加入对比表</button>
+        </form>
+
+        <div class="table-wrap" style="margin-top:1.1rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>候选套餐</th>
+                <th>周期</th>
+                <th>价格</th>
+                <th>标称流量</th>
+                <th>倍率</th>
+                <th>有效总流量</th>
+                <th>真实每GB成本</th>
+                <th>优惠码 / 备注</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="comp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工具三：预算与场景选择器 -->
+  <section class="section" id="budget-picker">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">TOOL 03 · BUDGET ADVISOR</span>
+          <h2 class="section-title">预算与需求策略选择器</h2>
+        </div>
+      </div>
+
+      <div class="card budget-box">
+        <div class="budget-controls">
+          <label>
+            <span class="mono">月度预算上限：<strong id="b-val">20</strong> 元/月</span>
+            <input id="b-range" type="range" min="15" max="60" step="5" value="20" />
+          </label>
+          <label>
+            <span class="mono">核心使用场景</span>
+            <select id="b-use">
+              <option value="light">轻度查阅资料 / 备用容灾</option>
+              <option value="daily" selected>日常高频网页 / 视频 / 社交</option>
+              <option value="ai">重度 AI 工具（ChatGPT / Claude / Cursor）</option>
+              <option value="work">远程办公 / 双机场容灾组合</option>
+            </select>
+          </label>
+        </div>
+        <div class="budget-output" id="b-output"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 历史价格数据库说明 -->
+  <section class="section" id="history">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">PRICE HISTORY ARCHIVE</span>
+          <h2 class="section-title">历史调价追踪记录（当前变动记录：{PRICE_HISTORY.length} 条）</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p style="margin:0;color:var(--ink-secondary);font-size:0.92rem;">
+          6 家品牌首期折前基准价已于 2026-12-04 归档。后续若上述任何品牌发生官方涨价或流量缩水，将在此处按时间轴记录历史差价，绝不以历史旧价冒充当前售价。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // 1. 每GB计算器
+  const pEl = document.getElementById('calc-price') as HTMLInputElement | null;
+  const cEl = document.getElementById('calc-cycle') as HTMLSelectElement | null;
+  const gEl = document.getElementById('calc-gb') as HTMLInputElement | null;
+  const mEl = document.getElementById('calc-mult') as HTMLSelectElement | null;
+  const outPerGb = document.getElementById('res-per-gb');
+  const outEffGb = document.getElementById('res-eff-gb');
+  const outMonthly = document.getElementById('res-monthly');
+  const outExposure = document.getElementById('res-exposure');
+
+  function updateCalc() {
+    const price = Math.max(0.01, Number(pEl?.value || 0));
+    const months = Number(cEl?.value || 1);
+    const gb = Math.max(1, Number(gEl?.value || 1));
+    const mult = Math.max(0.1, Number(mEl?.value || 1));
+
+    const totalNominalGb = months === 0 ? gb : gb * months;
+    const effectiveGb = totalNominalGb / mult;
+    const perGb = price / effectiveGb;
+    const monthlyCost = months === 0 ? null : price / months;
+
+    if (outPerGb) outPerGb.innerHTML = `¥${perGb.toFixed(4)} <span>/ 实际 GB</span>`;
+    if (outEffGb) outEffGb.textContent = `${effectiveGb.toFixed(1)} GB`;
+    if (outMonthly) outMonthly.textContent = monthlyCost === null ? '按量不限时' : `¥${monthlyCost.toFixed(2)} / 月`;
+    if (outExposure) {
+      const risk = price >= 200 || months >= 12 ? '高沉没风险，务必核查运营史' : price >= 80 ? '中等敞口' : '低风险试错区间';
+      outExposure.textContent = `¥${price.toFixed(2)}（${risk}）`;
+    }
+  }
+
+  [pEl, cEl, gEl, mEl].forEach((el) => el?.addEventListener('input', updateCalc));
+  [cEl, mEl].forEach((el) => el?.addEventListener('change', updateCalc));
+  updateCalc();
+
+  // 2. 多套餐横向比较器（预载 6 家入库折前套餐）
+  interface CompItem {
+    id: number;
+    name: string;
+    price: number;
+    months: number;
+    gb: number;
+    mult: number;
+    dev: string;
+  }
+
+  const compForm = document.getElementById('comp-form') as HTMLFormElement | null;
+  const compTbody = document.getElementById('comp-tbody');
+  let compItems: CompItem[] = [
+    { id: 1, name: '#1 光年梯（折前）', price: 18, months: 1, gb: 120, mult: 1, dev: '优惠码 GNT80' },
+    { id: 2, name: '#2 极连云（折前）', price: 18, months: 1, gb: 100, mult: 1, dev: '优惠码 JLY888' },
+    { id: 3, name: '#3 快狸（折前）', price: 15, months: 1, gb: 50, mult: 1, dev: '优惠码 kl888' },
+    { id: 4, name: '#4 速界（折前）', price: 15, months: 1, gb: 50, mult: 1, dev: '优惠码 sujie888' },
+    { id: 5, name: '#5 边缘节点（折前）', price: 25, months: 1, gb: 100, mult: 1, dev: '优惠码 xk808' },
+    { id: 6, name: '#6 可信云（折前）', price: 15, months: 1, gb: 60, mult: 1, dev: '优惠码 kxy80' },
+  ];
+  let nextId = 7;
+
+  const cycleLabel = (m: number) => (m === 1 ? '月付' : m === 3 ? '季付' : m === 12 ? '年付' : '一次性');
+
+  function renderComp() {
+    if (!compTbody) return;
+    if (compItems.length === 0) {
+      compTbody.innerHTML = `<tr><td colspan="9" style="color:var(--ink-muted);text-align:center;">对比表为空，请在上方添加候选套餐。</td></tr>`;
+      return;
+    }
+
+    const enriched = compItems
+      .map((item) => {
+        const totalGb = item.months === 0 ? item.gb : item.gb * item.months;
+        const effGb = totalGb / item.mult;
+        const perGb = item.price / effGb;
+        return { ...item, effGb, perGb };
+      })
+      .sort((a, b) => a.perGb - b.perGb);
+
+    compTbody.innerHTML = enriched
+      .map(
+        (item, idx) => `
+      <tr>
+        <td><strong>${item.name.replace(/</g, '&lt;')}</strong> ${idx === 0 && enriched.length > 1 ? '<span class="badge badge-sage">单GB最低</span>' : ''}</td>
+        <td>${cycleLabel(item.months)}</td>
+        <td class="mono">¥${item.price.toFixed(2)}</td>
+        <td class="mono">${item.gb} GB${item.months > 1 ? '/月' : ''}</td>
+        <td class="mono">${item.mult}x</td>
+        <td class="mono">${item.effGb.toFixed(1)} GB</td>
+        <td class="mono" style="font-weight:700;color:var(--accent-orange);">¥${item.perGb.toFixed(4)}</td>
+        <td>${(item.dev || '—').replace(/</g, '&lt;')}</td>
+        <td><button type="button" class="q-chip" data-del="${item.id}">移除</button></td>
+      </tr>`
+      )
+      .join('');
+
+    compTbody.querySelectorAll<HTMLButtonElement>('[data-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.del);
+        compItems = compItems.filter((x) => x.id !== id);
+        renderComp();
+      });
+    });
+  }
+
+  compForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (compItems.length >= 10) return;
+    const name = (document.getElementById('cf-name') as HTMLInputElement).value.trim();
+    const price = Number((document.getElementById('cf-price') as HTMLInputElement).value);
+    const months = Number((document.getElementById('cf-cycle') as HTMLSelectElement).value);
+    const gb = Number((document.getElementById('cf-gb') as HTMLInputElement).value);
+    const mult = Number((document.getElementById('cf-mult') as HTMLInputElement).value) || 1;
+    const dev = (document.getElementById('cf-dev') as HTMLInputElement).value.trim();
+    if (!name || price <= 0 || gb <= 0) return;
+
+    compItems.push({ id: nextId++, name, price, months, gb, mult, dev });
+    compForm.reset();
+    (document.getElementById('cf-mult') as HTMLInputElement).value = '1';
+    renderComp();
+  });
+  renderComp();
+
+  // 3. 预算选择器
+  const bRange = document.getElementById('b-range') as HTMLInputElement | null;
+  const bVal = document.getElementById('b-val');
+  const bUse = document.getElementById('b-use') as HTMLSelectElement | null;
+  const bOut = document.getElementById('b-output');
+
+  function updateBudget() {
+    const budget = Number(bRange?.value || 20);
+    const use = bUse?.value || 'daily';
+    if (bVal) bVal.textContent = String(budget);
+    if (!bOut) return;
+
+    let matchText = '';
+    if (budget <= 15) {
+      matchText = '15 元预算精准匹配：第 3 名快狸（15元/50G · 码 kl888）、第 4 名速界（15元/50G · 码 sujie888）或第 6 名可信云（15元/60G · 码 kxy80）。';
+    } else if (budget <= 20) {
+      matchText = '20 元内首选：第 1 名光年梯（18元/120G · 码 GNT80，每 GB 仅 ¥0.15）与第 2 名极连云（18元/100G · 码 JLY888，每 GB ¥0.18）。';
+    } else if (budget <= 30) {
+      matchText = '25–30 元可覆盖全部单家主力（含第 5 名边缘节点 25元/100G · 码 xk808），或用「光年梯 18元 + 快狸/速界 15元」叠加优惠码接近 30 元组建双机场容灾。';
+    } else {
+      matchText = '35 元以上预算强烈建议直接做「一主一备」：第 1 名光年梯（18元/120G）做主力 + 第 2 名极连云（18元/100G）或第 3 名快狸（15元/50G）做备用，告别单点断网。';
+    }
+
+    const useAdvice: Record<string, string> = {
+      light: '轻度查资料每月通常不到 30G，15 元档足够；如果经常忘了开规则分流，18 元 120G 容错更高。',
+      daily: '日常看高清视频建议直接从 100G–120G 的光年梯或极连云起步，省得月底省着看。',
+      ai: '高频用 ChatGPT/Claude/Cursor 建议先拿月付实测美/日/新落地纯净度，并固定策略组避免频繁换 IP。',
+      work: '远程办公最重要的是别因为一家维护耽误开会，优先把预算拆成两家月付互备。',
+    };
+
+    bOut.innerHTML = `
+      <div style="font-weight:700;margin-bottom:0.4rem;">当前预算（≤ ¥${budget}/月）实价匹配建议：</div>
+      <p style="margin:0 0 0.45rem;font-size:0.9rem;color:var(--ink-secondary);">${matchText}</p>
+      <p style="margin:0;font-size:0.88rem;color:var(--accent-sage);"><strong>场景提醒：</strong>${useAdvice[use]}</p>
+    `;
+  }
+
+  bRange?.addEventListener('input', updateBudget);
+  bUse?.addEventListener('change', updateBudget);
+  updateBudget();
+</script>
+
+<style>
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.85fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-grid label,
+  .budget-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .form-grid input,
+  .form-grid select,
+  .comp-form input,
+  .comp-form select,
+  .budget-controls select {
+    padding: 0.68rem 0.85rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: inherit;
+    font-size: 0.92rem;
+  }
+
+  .calc-note {
+    margin: 1rem 0 0;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    line-height: 1.65;
+  }
+
+  .calc-result {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 3px solid var(--accent-orange-bright);
+  }
+
+  .res-big {
+    font-size: clamp(1.8rem, 3vw, 2.35rem);
+    font-weight: 800;
+    color: var(--ink-on-dark);
+    margin: 0.5rem 0 1.25rem;
+  }
+
+  .res-big span {
+    font-size: 0.9rem;
+    color: var(--ink-on-dark-muted);
+    font-weight: 500;
+  }
+
+  .res-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule-dark);
+  }
+
+  .res-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.86rem;
+    color: var(--ink-on-dark-muted);
+  }
+
+  .res-row strong {
+    color: var(--ink-on-dark);
+    text-align: right;
+  }
+
+  .comp-form {
+    display: grid;
+    grid-template-columns: 1.6fr 0.8fr 0.7fr 0.9fr 0.6fr 1fr auto;
+    gap: 0.55rem;
+    align-items: center;
+  }
+
+  .budget-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .budget-output {
+    padding: 1rem;
+    background: var(--bg-canvas);
+    border-left: 3px solid var(--accent-sage);
+    border-radius: 4px;
+  }
+
+  @media (max-width: 960px) {
+    .calc-grid,
+    .comp-form,
+    .budget-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

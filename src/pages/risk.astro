@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import RiskPanel from '@components/RiskPanel.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { RISK_OBSERVATIONS } from '@data/risks';
+
+const riskArticles = (await getCollection('articles', ({ data }) => !data.draft && data.pillar === 'risk')).sort(
+  (a, b) => b.data.updatedDate.localeCompare(a.data.updatedDate)
+);
+---
+
+<BaseLayout
+  title="风险观察：机场跑路、年付风险与替代方案研究"
+  description="基于可核查证据研究机场跑路前兆、大额年付资金风险、退款现实、域名失联排查、免费节点隐私边界与一主一备/自建替代方案。"
+  canonicalPath="/risk/"
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '风险观察' }]} />
+      <span class="eyebrow">PILLAR 08 · RISK OBSERVATION DESK</span>
+      <h1 class="section-title" style="margin-top:0.35rem;">风险观察与替代方案研究</h1>
+      <p class="section-subtitle">
+        本站坚持审慎、公平、有证据的风险研究原则：不凭单一反馈武断指控任何品牌跑路，也不把短期维护与永久停服混为一谈，专注为用户提供可执行的风控核查与应急预案。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="display:flex;flex-direction:column;gap:1.25rem;">
+      {RISK_OBSERVATIONS.map((record) => (
+        <div id={record.risk_id}>
+          <RiskPanel record={record} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">RISK RESEARCH ARTICLES</span>
+          <h2 class="section-title">风险与替代方案深度专题</h2>
+        </div>
+      </div>
+      <div class="r-grid">
+        {riskArticles.map((a) => (
+          <ArticleCard
+            href={`/articles/${a.id}/`}
+            articleId={a.data.articleId}
+            title={a.data.title}
+            description={a.data.description}
+            category={a.data.category}
+            updatedDate={a.data.updatedDate}
+            reviewStatus={a.data.reviewStatus}
+            tags={a.data.tags}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .r-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.1rem;
+  }
+  @media (max-width: 760px) {
+    .r-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

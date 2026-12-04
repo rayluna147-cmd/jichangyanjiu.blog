@@ -1,0 +1,146 @@
+---
+import type { RiskObservationRecord } from '@data/risks';
+
+export interface Props {
+  record: RiskObservationRecord;
+}
+
+const { record } = Astro.props;
+---
+
+<article class="risk-card">
+  <div class="risk-head">
+    <div class="risk-meta">
+      <span class="mono badge">{record.risk_id}</span>
+      <span class="badge badge-risk">{record.category}</span>
+      <span class={`badge ${record.severity === '高关注' ? 'badge-risk' : 'badge-amber'}`}>
+        等级：{record.severity}
+      </span>
+    </div>
+    <span class="mono risk-review">复核日期：{record.next_review_date}</span>
+  </div>
+
+  <h3 class="risk-title">{record.title}</h3>
+
+  <div class="risk-grid">
+    <div>
+      <h4 class="mono">01 问题与风险来源</h4>
+      <p>{record.problem}</p>
+      <p class="muted"><strong>来源机制：</strong>{record.risk_source}</p>
+    </div>
+    <div>
+      <h4 class="mono">02 证据依据与未确认边界</h4>
+      <p><strong>依据：</strong>{record.evidence_basis}</p>
+      <p class="muted"><strong>审慎边界：</strong>{record.unconfirmed_boundary}</p>
+    </div>
+  </div>
+
+  <div class="risk-actions-grid">
+    <div>
+      <h4 class="mono">03 用户应对措施</h4>
+      <ul>
+        {record.user_actions.map((act) => <li>{act}</li>)}
+      </ul>
+    </div>
+    <div>
+      <h4 class="mono">04 可选替代方案</h4>
+      <ul>
+        {record.alternatives.map((alt) => <li>{alt}</li>)}
+      </ul>
+      <a href={`/articles/${record.related_article_slug}/`} class="risk-more">
+        阅读深度风险专题 →
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .risk-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-hairline);
+    border-left: 4px solid var(--accent-risk);
+    border-radius: var(--radius-sm);
+    padding: 1.4rem;
+  }
+
+  .risk-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .risk-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .risk-review {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .risk-title {
+    margin: 0 0 1rem;
+    font-size: 1.2rem;
+  }
+
+  .risk-grid,
+  .risk-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--rule-hairline);
+  }
+
+  .risk-actions-grid {
+    margin-top: 0.85rem;
+  }
+
+  .risk-card h4 {
+    margin: 0 0 0.45rem;
+    font-size: 0.76rem;
+    color: var(--accent-risk);
+    letter-spacing: 0.05em;
+  }
+
+  .risk-card p {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .risk-card .muted {
+    color: var(--ink-secondary);
+    font-size: 0.86rem;
+  }
+
+  .risk-card ul {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.88rem;
+  }
+
+  .risk-card li {
+    margin-bottom: 0.35rem;
+  }
+
+  .risk-more {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--accent-orange);
+  }
+
+  @media (max-width: 760px) {
+    .risk-grid,
+    .risk-actions-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

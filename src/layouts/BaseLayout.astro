@@ -1,0 +1,109 @@
+---
+import '@styles/global.css';
+import { SITE_CONFIG } from '@config/site';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  pubDate?: string;
+  updatedDate?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindexOverride?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  ogType = 'website',
+  pubDate,
+  updatedDate,
+  jsonLd,
+  noindexOverride,
+} = Astro.props;
+
+const normalizedPath = canonicalPath
+  ? canonicalPath.startsWith('/')
+    ? canonicalPath
+    : `/${canonicalPath}`
+  : Astro.url.pathname;
+
+const canonicalUrl = new URL(normalizedPath, SITE_CONFIG.domain).toString();
+const fullTitle = title.includes(SITE_CONFIG.brandZh)
+  ? title
+  : `${title}｜${SITE_CONFIG.brandZh} ${SITE_CONFIG.brandEn}`;
+
+const isIndexable = noindexOverride ? false : SITE_CONFIG.environment.indexable;
+const robotsContent = isIndexable ? 'index, follow' : 'noindex, nofollow';
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_CONFIG.brandZh,
+  alternateName: SITE_CONFIG.brandEn,
+  url: SITE_CONFIG.domain,
+  description: SITE_CONFIG.description,
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_CONFIG.brandZh,
+  alternateName: SITE_CONFIG.brandEn,
+  url: SITE_CONFIG.domain,
+  inLanguage: SITE_CONFIG.language,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE_CONFIG.domain}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const extraSchemas = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const allSchemas = [orgSchema, websiteSchema, ...extraSchemas];
+---
+
+<!doctype html>
+<html lang={SITE_CONFIG.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.brandZh} RSS`} href="/rss.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={`${SITE_CONFIG.brandZh} ${SITE_CONFIG.brandEn}`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={SITE_CONFIG.locale} />
+    {pubDate && <meta property="article:published_time" content={pubDate} />}
+    {updatedDate && <meta property="article:modified_time" content={updatedDate} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳至主要内容</a>
+    <Header currentPath={Astro.url.pathname} />
+    <main id="main-content" data-pagefind-body>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

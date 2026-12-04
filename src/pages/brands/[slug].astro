@@ -1,0 +1,196 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { BRANDS } from '@data/brands';
+import { PACKAGES, PRICE_HISTORY, formatPrice } from '@data/packages';
+import { TEST_RECORDS } from '@data/tests';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props;
+const brandPackages = PACKAGES.filter((p) => p.brand_id === brand.brand_id);
+const brandHistory = PRICE_HISTORY.filter((h) => h.brand_id === brand.brand_id);
+const brandTests = TEST_RECORDS.filter((t) => t.target_brand_id === brand.brand_id);
+---
+
+<BaseLayout
+  title={`${brand.brand_name}品牌档案、套餐与独立核实记录`}
+  description={`${brand.brand_name}（${brand.brand_en ?? ''}）完整品牌档案：运营定位、线路与协议核实状态、套餐价目、历史价格、独立实测记录与优缺点边界。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+>
+  <section class="section lab-grid-bg">
+    <div class="container">
+      <Breadcrumb items={[{ label: '品牌档案', href: '/brands/' }, { label: brand.brand_name }]} />
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.75rem;">
+        <span class="mono badge">{brand.brand_id}</span>
+        {brand.rank && <span class="badge badge-orange">2026 综合排名 第 {brand.rank} 名</span>}
+        {brand.coupon_code && <span class="mono badge badge-sage">专属优惠码：{brand.coupon_code}</span>}
+        <span class="badge">{brand.tier_category}</span>
+        {brand.is_commercial_partner && <span class="badge badge-sponsored">商业合作推广档案</span>}
+        <span class="badge badge-amber">最后核实：{brand.last_verified}</span>
+      </div>
+      <h1 class="section-title">{brand.brand_name} {brand.brand_en && <span class="mono" style="font-size:0.62em;color:var(--ink-muted);">({brand.brand_en})</span>}</h1>
+      <p class="section-subtitle">{brand.summary}</p>
+      {brand.rank_reason && (
+        <div class="card" style="margin-top:1rem;border-left:4px solid var(--accent-orange);">
+          <strong>为什么排在第 {brand.rank} 名：</strong>
+          <span style="color:var(--ink-secondary);">{brand.rank_reason}</span>
+        </div>
+      )}
+
+      {brand.is_commercial_partner && brand.commercial_disclosure && (
+        <div class="card" style="margin-top:1.25rem;border-left:4px solid var(--accent-amber);">
+          <strong style="color:var(--accent-amber);">商业合作利益披露：</strong>
+          <p style="margin:0.4rem 0 0.85rem;font-size:0.9rem;color:var(--ink-secondary);">{brand.commercial_disclosure}</p>
+          {brand.affiliate_url && (
+            <a
+              href={brand.affiliate_url}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              class="btn btn-primary"
+            >
+              前往 {brand.brand_name}（合作推广链接）↗
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container detail-grid">
+      <div class="card">
+        <span class="eyebrow">PROFILE SPECS</span>
+        <h2 style="margin:0.35rem 0 1rem;font-size:1.25rem;">核心技术与运营资料</h2>
+        <ul class="spec-list">
+          <li><strong>品牌定位：</strong>{brand.positioning}</li>
+          <li><strong>运营资料：</strong>{brand.operation_notes}</li>
+          <li><strong>线路资料：</strong>{brand.line_info}</li>
+          <li><strong>节点地区：</strong>{brand.node_regions.join('、')}</li>
+          <li><strong>支持协议：</strong>{brand.supported_protocols.join('、')}</li>
+          <li><strong>客户端兼容：</strong>{brand.client_compatibility.join('、')}</li>
+          <li><strong>AI 应用资料：</strong>{brand.ai_service_notes}</li>
+          <li><strong>流媒体资料：</strong>{brand.streaming_notes}</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--accent-amber);">
+        <span class="eyebrow">TRANSPARENCY · 待补充资料清单</span>
+        <h2 style="margin:0.35rem 0 1rem;font-size:1.25rem;">当前缺失与待核实字段</h2>
+        <p style="font-size:0.88rem;color:var(--ink-secondary);margin-top:0;">
+          依据机场研究所数据真实性原则，以下尚未获取官方公开文档或实测验证的字段保持待补充状态，绝不凭空编造：
+        </p>
+        <ul class="spec-list">
+          {brand.missing_fields.map((f) => <li>{f}</li>)}
+        </ul>
+        <p class="mono" style="font-size:0.76rem;color:var(--ink-muted);margin-top:1rem;">
+          资料来源：{brand.data_sources.join('；')}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">PACKAGES & PRICING</span>
+          <h2 class="section-title">套餐价目与历史价格（月付 → 季付 → 年付 → 一次性）</h2>
+        </div>
+        <a href="/price/#calculator" class="btn btn-outline">使用每GB计算器自行测算 →</a>
+      </div>
+
+      {brandPackages.length === 0 ? (
+        <div class="card">
+          <p style="margin:0;color:var(--ink-secondary);">
+            当前尚未导入经核实的 {brand.brand_name} 官方实时套餐明细表。您可先通过上方链接查阅官网最新价目，并在本站<a href="/price/#calculator" style="color:var(--accent-orange);text-decoration:underline;">每GB价格计算器</a>中输入价格与流量自行核算真实单位成本。
+          </p>
+        </div>
+      ) : (
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>月付</th>
+                <th>季付</th>
+                <th>年付</th>
+                <th>一次性</th>
+                <th>流量 / 倍率</th>
+                <th>核实日期</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brandPackages.map((p) => (
+                <tr>
+                  <td><strong>{p.package_name}</strong></td>
+                  <td class="mono">{formatPrice(p.monthly_price, p.currency)}</td>
+                  <td class="mono">{formatPrice(p.quarterly_price, p.currency)}</td>
+                  <td class="mono">{formatPrice(p.annual_price, p.currency)}</td>
+                  <td class="mono">{formatPrice(p.one_time_price, p.currency)}</td>
+                  <td>{p.traffic_gb ?? '待核实'} GB / {p.multiplier}</td>
+                  <td class="mono">{p.last_verified}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div class="detail-grid" style="margin-top:1.5rem;">
+        <div class="card">
+          <h3 style="margin-top:0;">已确认优势与适用人群</h3>
+          <ul class="spec-list">
+            {brand.pros.map((p) => <li>{p}</li>)}
+          </ul>
+          <p style="font-size:0.88rem;color:var(--ink-secondary);"><strong>适合：</strong>{brand.suitable_for.join('；')}</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">当前限制与不适合人群</h3>
+          <ul class="spec-list">
+            {brand.cons.map((c) => <li>{c}</li>)}
+          </ul>
+          <p style="font-size:0.88rem;color:var(--ink-secondary);"><strong>不适合：</strong>{brand.not_suitable_for.join('；')}</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem;">
+        <span class="eyebrow">INDEPENDENT TESTS & PRICE HISTORY</span>
+        <h3 style="margin:0.4rem 0 0.6rem;">独立实测记录（{brandTests.length} 条）与历史调价记录（{brandHistory.length} 条）</h3>
+        <p style="margin:0;font-size:0.9rem;color:var(--ink-secondary);">
+          暂无已归档的三网独立测速日志与历史价格变动记录。本站坚持「无实测不标亲测」，后续完成标准化测试后将按时间轴追加于此。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .spec-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .spec-list li {
+    margin-bottom: 0.5rem;
+  }
+
+  @media (max-width: 800px) {
+    .detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
