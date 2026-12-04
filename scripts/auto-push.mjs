@@ -6,13 +6,19 @@ const env = {
   GCM_INTERACTIVE: 'never',
 };
 
-function run(cmd, options = {}) {
+function runCapture(cmd) {
   return execSync(cmd, {
     stdio: 'pipe',
     encoding: 'utf-8',
     env,
-    ...options,
   }).trim();
+}
+
+function runInherit(cmd) {
+  execSync(cmd, {
+    stdio: 'inherit',
+    env,
+  });
 }
 
 const msgArg = process.argv.slice(2).join(' ').trim();
@@ -20,21 +26,21 @@ const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 19);
 const commitMsg = msgArg || `chore: sync site updates (${timestamp})`;
 
 try {
-  const status = run('git status --porcelain');
+  const status = runCapture('git status --porcelain');
   if (status) {
     console.log('[auto-push] Staging all changes...');
-    run('git add -A', { stdio: 'inherit' });
+    runInherit('git add -A');
     console.log(`[auto-push] Committing: ${commitMsg}`);
-    run(`git commit -m "${commitMsg.replace(/"/g, '\\"')}"`, { stdio: 'inherit' });
+    runInherit(`git commit -m "${commitMsg.replace(/"/g, '\\"')}"`);
   } else {
     console.log('[auto-push] Working tree clean, checking unpushed commits...');
   }
 
   console.log('[auto-push] Pushing to origin main (non-interactive)...');
-  run('git push -u origin main', { stdio: 'inherit' });
+  runInherit('git push -u origin main');
   console.log('[auto-push] Done! Pushed cleanly to origin/main.');
 } catch (err) {
   console.error('[auto-push] Push failed (non-interactive mode prevented hanging).');
-  if (err?.stderr) console.error(String(err.stderr));
+  if (err?.message) console.error(err.message);
   process.exit(1);
 }
