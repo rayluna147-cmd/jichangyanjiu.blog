@@ -17,9 +17,11 @@ const { currentPath } = Astro.props;
         <span>中文机场服务研究 · 线路技术 · 数据档案</span>
       </div>
       <div class="strip-right">
-        <span class="env-pill mono" title="当前为本地开发预验收环境，禁止搜索引擎索引">
-          ENV: LOCAL · NOINDEX
-        </span>
+        {!SITE_CONFIG.environment.indexable && (
+          <span class="env-pill mono" title="当前为本地开发预验收环境，禁止搜索引擎索引">
+            ENV: LOCAL · NOINDEX
+          </span>
+        )}
         <a href="/methodology/" class="strip-link">评测证据标准</a>
         <a href="/disclosure/" class="strip-link">商业合作披露</a>
       </div>

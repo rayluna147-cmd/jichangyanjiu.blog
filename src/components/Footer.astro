@@ -57,7 +57,7 @@ import { SITE_CONFIG } from '@config/site';
     <div class="footer-meta mono">
       <span>纠错反馈：{SITE_CONFIG.contact.correctionsEmail}</span>
       <span>·</span>
-      <span>当前索引状态：NOINDEX（本地验收阶段）</span>
+      <span>{SITE_CONFIG.environment.indexable ? '独立中文网络研究与数据档案平台' : '当前索引状态：NOINDEX（本地验收阶段）'}</span>
     </div>
   </div>
 </footer>

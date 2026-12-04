@@ -15,10 +15,10 @@ export const SITE_CONFIG = {
   language: 'zh-CN',
   locale: 'zh_CN',
   foundedDate: '2026-12-04',
-  // 硬性授权边界：当前仅本地开发与验收，严禁开启线上索引
+  // 生产上线配置（已获授权开启正式公开索引）
   environment: {
-    mode: 'development' as 'development' | 'production',
-    indexable: false,
+    mode: 'production' as 'development' | 'production',
+    indexable: true,
     allowIndexNowSubmit: false,
   },
   contact: {

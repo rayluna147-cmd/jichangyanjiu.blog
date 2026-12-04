@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { SITE_CONFIG } from '../src/config/site.ts';
 
 const distDir = path.resolve('dist');
 if (!fs.existsSync(distDir)) {
@@ -73,9 +74,17 @@ for (const file of htmlFiles) {
     }
   }
 
-  if (!robotsMatch || !robotsMatch[1].includes('noindex')) {
-    console.error(`[FAIL] Robots meta is not noindex in ${rel}: ${robotsMatch?.[1]}`);
-    errors++;
+  const isAlwaysNoindex = rel === '404.html' || rel.startsWith('search/');
+  if (isAlwaysNoindex || !SITE_CONFIG.environment.indexable) {
+    if (!robotsMatch || !robotsMatch[1].includes('noindex')) {
+      console.error(`[FAIL] Expected noindex in ${rel}: ${robotsMatch?.[1]}`);
+      errors++;
+    }
+  } else {
+    if (!robotsMatch || robotsMatch[1] !== 'index, follow') {
+      console.error(`[FAIL] Expected "index, follow" in production page ${rel}, got: ${robotsMatch?.[1]}`);
+      errors++;
+    }
   }
 
   if (h1Matches.length !== 1) {

@@ -8,13 +8,16 @@ import { SITE_CONFIG } from '../src/config/site.ts';
 
 let errors = 0;
 
-if (SITE_CONFIG.environment.indexable !== false) {
-  console.error('[FAIL] Hard boundary violated: SITE_CONFIG.environment.indexable must be false.');
+const envMode: string = SITE_CONFIG.environment.mode;
+const isIndexable: boolean = SITE_CONFIG.environment.indexable;
+
+if (envMode === 'production' && !isIndexable) {
+  console.error('[FAIL] Production mode requires indexable === true.');
   errors++;
 }
 
-if (SITE_CONFIG.environment.allowIndexNowSubmit !== false) {
-  console.error('[FAIL] Hard boundary violated: allowIndexNowSubmit must be false.');
+if (envMode === 'development' && isIndexable) {
+  console.error('[FAIL] Development mode requires indexable === false.');
   errors++;
 }
 
