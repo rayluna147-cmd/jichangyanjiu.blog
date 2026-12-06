@@ -131,7 +131,7 @@ const CLUSTER_SERP_META: Record<
 
 const SEEDS: RawKeywordSeed[] = [
   // A. 机场推荐与排行榜 (24)
-  { kw: '机场推荐', group: 'A-机场推荐与排行榜', intent: '商业调研', need: '获取理性可靠的机场选择标准与推荐', url: '/recommend/', sec: ['好用的机场推荐', '机场怎么选'], type: '支柱页', prio: 'P0', comm: '高' },
+  { kw: '机场推荐', group: 'A-机场推荐与排行榜', intent: '商业调研', need: '获取理性可靠的机场选择标准与推荐', url: '/', sec: ['好用的机场推荐', '机场怎么选'], type: '支柱页', prio: 'P0', comm: '高' },
   { kw: '2026机场推荐', group: 'A-机场推荐与排行榜', intent: '商业调研', need: '查看2026年最新机场选购指南', url: '/articles/2026-airport-recommendation-guide/', sec: ['2026好用机场'], type: '支柱页', prio: 'P0', comm: '高' },
   { kw: '机场排行榜', group: 'A-机场推荐与排行榜', intent: '商业调研', need: '按预算与场景比较机场梯队', url: '/ranking/', sec: ['机场排名', '机场梯队'], type: '专题排行', prio: 'P0', comm: '高' },
   { kw: '性价比机场', group: 'A-机场推荐与排行榜', intent: '交易决策', need: '寻找价格与稳定性均衡的机场', url: '/recommend/#budget', sec: ['高性价比机场推荐'], type: '专题排行', prio: 'P0', comm: '高' },
@@ -389,8 +389,8 @@ export const KEYWORDS_LEDGER: KeywordRecord[] = SEEDS.map((seed, index) => {
 });
 
 export const URL_KEYWORD_MAP = [
-  { url: '/', primaryKeyword: '机场研究所', intent: '品牌导航与全站研究入口' },
-  { url: '/recommend/', primaryKeyword: '机场推荐', intent: '按预算与场景的机场综合推荐支柱页' },
+  { url: '/', primaryKeyword: '机场推荐', intent: '机场推荐首页核心目标页（2026稳定机场、性价比机场与选择指南）' },
+  { url: '/recommend/', primaryKeyword: '性价比机场推荐', intent: '按预算与使用场景的性价比机场与梯子推荐专题页' },
   { url: '/ranking/', primaryKeyword: '机场排行榜', intent: '多维度梯队比较与评测框架专题页' },
   { url: '/brands/', primaryKeyword: '机场品牌档案', intent: '结构化品牌数据库与筛选入口' },
   { url: '/speedtest/', primaryKeyword: '机场测评', intent: '五级证据体系、测速方法论与实测记录库' },

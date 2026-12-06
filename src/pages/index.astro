@@ -9,6 +9,7 @@ import { SITE_CONFIG } from '@config/site';
 import { BRANDS, RANKED_BRANDS } from '@data/brands';
 import { PACKAGES } from '@data/packages';
 import RankedBrandTable from '@components/RankedBrandTable.astro';
+import FAQSection from '@components/FAQSection.astro';
 import { CLIENTS } from '@data/clients';
 import { LINES_AND_PROTOCOLS } from '@data/protocols';
 import { RISK_OBSERVATIONS } from '@data/risks';
@@ -45,11 +46,30 @@ const dataMetrics = [
 
 const linesList = LINES_AND_PROTOCOLS.filter((x) => x.category === '网络线路');
 const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理协议');
+
+const homeFaq = [
+  {
+    question: '2026 年做机场推荐时，最应该先看哪些核心指标？',
+    answer: '建议优先核查四项指标：折算节点倍率后的真实每 GB 成本、本地电信/联通/移动宽带在晚高峰（20:00–23:30）的稳定性与丢包表现、客户端与协议开放性（是否支持 Clash Verge Rev / Mihomo / sing-box / Shadowrocket），以及是否允许低周期月付试错。',
+  },
+  {
+    question: '稳定机场和性价比机场怎么选，15 元和 18 元档差别大吗？',
+    answer: '从本站已核录的 6 家折前月付价目看，15 元档常见 50G–60G，适合纯图文查资料或作第二备用线；多加 3 元到 18 元档即可拿到 100G–120G（如光年梯 18 元/120G、极连云 18 元/100G），每 GB 成本明显更低，更适合作为日常主力。',
+  },
+  {
+    question: 'IEPL 专线、BGP 中转和公网直连线路有什么区别？',
+    answer: '公网直连成本最低但晚高峰易受国际出口拥堵影响；BGP 多线中转通过国内多线入口汇聚转发，兼顾三网均衡与性价比；IEPL/IPLC 跨境专线在二层或电路层绕开公网拥堵段，延迟抖动最低但带宽成本较高。',
+  },
+  {
+    question: 'Windows、macOS、iOS 和 Android 分别推荐用什么客户端？',
+    answer: '桌面端（Windows / macOS / Linux）首选开源轻量的 Clash Verge Rev（内置 Mihomo 内核）或 v2rayN、Hiddify；iOS 端常用 Shadowrocket（小火箭）、Stash 或官方 sing-box (SFI)；Android 端可使用 Mihomo 生态客户端或 Hiddify。',
+  },
+];
 ---
 
 <BaseLayout
-  title={`${SITE_CONFIG.brandZh}｜${SITE_CONFIG.brandEn} — 机场服务研究、线路技术与数据档案平台`}
-  description={SITE_CONFIG.description}
+  title="机场推荐｜2026稳定机场、性价比机场与选择指南 - 机场研究所"
+  description="2026机场推荐指南，机场研究所整理稳定机场与性价比机场品牌评测、套餐价格、每GB流量核算、IEPL/BGP线路架构与客户端兼容信息，涵盖Clash Verge Rev、Mihomo、sing-box、小火箭及Windows、macOS、Android与Linux平台，帮助用户理性比较不同品牌的特点与使用场景。"
   canonicalPath="/"
 >
   <!-- 模块一：品牌主视觉 Hero（杂志非对称构图 + 实验室坐标网格） -->
@@ -57,16 +77,13 @@ const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理�
     <div class="container hero-grid">
       <div class="hero-main reveal">
         <div class="hero-kicker">
-          <span class="eyebrow">ISSUE 2026 · INDEPENDENT NETWORK RESEARCH</span>
+          <span class="eyebrow">{SITE_CONFIG.brandZh} {SITE_CONFIG.brandEn} · ISSUE 2026</span>
           <span class="mono badge">jichangyanjiu.blog</span>
         </div>
-        <h1 class="hero-title">
-          {SITE_CONFIG.brandZh}
-          <span class="hero-en mono">{SITE_CONFIG.brandEn}</span>
-        </h1>
+        <h1 class="hero-title">机场推荐：2026稳定机场、性价比机场与选择指南</h1>
         <p class="hero-slogan">{SITE_CONFIG.slogan}</p>
         <p class="hero-desc">
-          专注中文机场服务研究、跨境线路架构、代理协议与客户端知识库。我们坚持<strong>证据分级</strong>、<strong>数据与正文分离</strong>以及<strong>商业推广显著披露</strong>，帮助不同阶段的用户建立可验证的网络决策框架。
+          欢迎阅读机场研究所 <strong>2026机场推荐指南</strong>。本站专注稳定机场选择、性价比机场对比、机场品牌评测与套餐价格核算，系统整理 IEPL/IPLC/BGP 线路类型分析与 Clash、小火箭等全平台客户端兼容知识。所有数据与文章解耦维护，商业推广严格标注披露。
         </p>
 
         <div class="hero-search-wrap">
@@ -186,8 +203,8 @@ const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理�
       <div class="section-header">
         <div>
           <span class="eyebrow">03 · CONSUMER DECISION FRAMEWORK</span>
-          <h2 class="section-title">机场推荐与理性消费决策</h2>
-          <p class="section-subtitle">先明确预算、月均流量与场景需求，再结合线路结构与风控清单决策。下方独立展示商业合作通道。</p>
+          <h2 class="section-title">2026机场推荐与品牌选择指南</h2>
+          <p class="section-subtitle">围绕如何判断机场稳定性与性价比机场选择标准，先明确预算、月均流量与使用场景，再对比已核录的 6 家品牌方案。</p>
         </div>
         <a href="/ranking/" class="btn btn-outline">查看综合比较框架 →</a>
       </div>
@@ -231,8 +248,8 @@ const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理�
       <div class="section-header">
         <div>
           <span class="eyebrow">04 · BRAND ARCHIVE & DATA CENTER</span>
-          <h2 class="section-title">机场品牌档案与研究数据中心</h2>
-          <p class="section-subtitle">数据与文章彻底分离：所有指标自动汇总自实际数据库，未核实套餐与实测不作臆测填报。</p>
+          <h2 class="section-title">机场套餐价格、品牌档案与流量怎么比较？</h2>
+          <p class="section-subtitle">数据与文章彻底分离：实时汇总品牌档案、已核录套餐与流量规则，支持进入价格数据库按节点倍率折算真实每 GB 成本。</p>
         </div>
         <a href="/brands/" class="btn btn-outline">进入品牌档案库 →</a>
       </div>
@@ -285,8 +302,8 @@ const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理�
       <div class="section-header">
         <div>
           <span class="eyebrow">05 · LINES & PROTOCOLS LAB</span>
-          <h2 class="section-title">线路架构与代理协议研究</h2>
-          <p class="section-subtitle">读懂跨境传输路径与现代加密协议差异，不被营销术语误导。</p>
+          <h2 class="section-title">不同机场线路与代理协议有什么区别？</h2>
+          <p class="section-subtitle">读懂 IEPL、IPLC、BGP 中转、公网直连的跨境传输路径与现代加密协议差异，不被营销术语误导。</p>
         </div>
         <a href="/lines/" class="btn btn-outline">进入线路与协议知识库 →</a>
       </div>
@@ -332,8 +349,8 @@ const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理�
       <div class="section-header">
         <div>
           <span class="eyebrow">06 · CLIENT & CORE ENCYCLOPEDIA</span>
-          <h2 class="section-title">客户端与代理内核知识中心</h2>
-          <p class="section-subtitle">清晰区分图形界面客户端、底层代理内核（Mihomo / sing-box / Xray-core）与订阅配置格式。</p>
+          <h2 class="section-title">Clash、小火箭与各平台客户端指南</h2>
+          <p class="section-subtitle">清晰区分 Windows、macOS、iOS、Android 与 Linux 客户端、底层代理内核（Mihomo / sing-box / Xray-core）与订阅配置格式。</p>
         </div>
         <a href="/clients/#compat-tool" class="btn btn-primary">打开兼容性查询工具 →</a>
       </div>
@@ -412,6 +429,13 @@ const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理�
       </div>
     </div>
   </section>
+
+  <!-- 模块十一：首页 FAQ -->
+  <section class="section">
+    <div class="container">
+      <FAQSection items={homeFaq} title="机场推荐常见问题" />
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
@@ -444,8 +468,8 @@ const protocolsList = LINES_AND_PROTOCOLS.filter((x) => x.category === '代理�
 
   .hero-title {
     margin: 0;
-    font-size: clamp(2.1rem, 4.4vw, 3.35rem);
-    line-height: 1.12;
+    font-size: clamp(1.85rem, 3.35vw, 2.65rem);
+    line-height: 1.22;
     letter-spacing: -0.025em;
     font-weight: 900;
   }
